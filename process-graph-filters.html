@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Process Graph Filters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --veeva-blue: #1453b8;
+    --veeva-blue-hover: #0f4092;
+    --veeva-orange: #f8972b;
+    --text-main: #1d1d1d;
+    --text-muted: #808080;
+    --outline: #cccccc;
+    --silver-light: #eeeeee;
+    --silver-lightest: #f8f8f8;
+    --border-color: #e5e7eb;
+    --card-header-bg: #e3edfc;
+    --tag-bg: #d1e1fa;
+    --link: #0066cc;
+    --error: #ce1300;
+    --info-banner-bg: #fffbe6;
+    --info-banner-border: #f0e68c;
+    --cmp-a: #1453b8;
+    --cmp-a-bg: #e8f0fc;
+    --cmp-b: #8a3ffc;
+    --cmp-b-bg: #f3ecff;
+    --overlay-shadow: 0 3px 4px 0 rgba(0,0,0,.14), 0 3px 3px -2px rgba(0,0,0,.12), 0 1px 8px 0 rgba(0,0,0,.20);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+    font-family: 'Roboto', sans-serif; font-size: 13px; color: var(--text-main);
+    background: #fff; display: flex; flex-direction: column; overflow: hidden;
+}
+button { font-family: inherit; font-size: inherit; color: inherit; }
+input, select { font-family: inherit; font-size: 13px; color: var(--text-main); }
+.icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+/* ---------- App header ---------- */
+.app-header { height: 42px; display: flex; align-items: stretch; border-bottom: 1px solid var(--silver-light); padding: 0 12px; flex-shrink: 0; }
+.app-header .brand { display: flex; align-items: center; gap: 10px; font-size: 15px; padding-right: 14px; }
+.app-tab { display: flex; align-items: center; gap: 6px; padding: 0 14px; font-size: 15px; font-weight: 500; border-bottom: 4px solid var(--veeva-orange); background: var(--silver-lightest); }
+.app-header .spacer { flex: 1; }
+.create-btn { align-self: center; display: flex; height: 28px; border-radius: 4px; overflow: hidden; background: var(--veeva-blue); color: #fff; }
+.create-btn span { display: flex; align-items: center; gap: 6px; padding: 0 10px; font-weight: 500; }
+.create-btn span + span { border-left: 1px solid rgba(255,255,255,.4); padding: 0 8px; }
+
+.page-head { padding: 10px 16px 8px; border-bottom: 2px solid var(--veeva-orange); flex-shrink: 0; }
+.crumb { color: var(--veeva-blue); display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.title-row { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 10px; }
+.title-row h1 { margin: 0; font-size: 22px; font-weight: 400; display: flex; align-items: center; gap: 10px; }
+.title-row h1 .star { color: #bbb; }
+.head-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.last-ran { color: #555; text-decoration: underline; text-decoration-color: #bbb; font-size: 12px; }
+.head-actions { display: flex; align-items: center; gap: 10px; }
+
+.btn { height: 28px; padding: 0 10px; border-radius: 4px; border: 1px solid var(--outline); background: var(--silver-light); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.btn:hover { background: #e4e4e4; }
+.btn-primary { background: var(--veeva-blue); border-color: var(--veeva-blue); color: #fff; }
+.btn-primary:hover { background: var(--veeva-blue-hover); }
+.btn-ghost { background: transparent; border-color: transparent; }
+.btn-ghost:hover { background: var(--silver-light); }
+.btn[disabled] { color: #aaa; cursor: default; background: #f4f4f4; }
+.btn-sm { height: 24px; padding: 0 8px; font-size: 12px; }
+.link { color: var(--veeva-blue); cursor: pointer; background: none; border: none; padding: 0; }
+.link:hover { text-decoration: underline; }
+.icon-btn { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border: none; background: transparent; border-radius: 4px; cursor: pointer; color: var(--text-main); }
+.icon-btn:hover { background: var(--silver-light); }
+
+/* ---------- Workspace ---------- */
+.workspace { flex: 1; display: flex; gap: 10px; padding: 10px; background: var(--silver-lightest); min-height: 0; }
+.process-panel { width: 270px; background: #fff; border: 1px solid var(--silver-light); padding: 14px 12px; display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; position: relative; overflow: auto; }
+.process-panel.collapsed { width: 36px; padding: 0; overflow: hidden; }
+.process-panel.collapsed > *:not(.collapse-btn) { display: none; }
+.pp-label { font-weight: 700; margin-top: 10px; display: flex; align-items: center; gap: 6px; }
+.pp-label .dot { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid; }
+.fake-select { height: 28px; border: 1px solid var(--outline); border-radius: 2px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; background: #fff; margin-top: 4px; }
+.fake-select.tall { min-height: 44px; align-items: flex-start; padding-top: 6px; }
+.fake-select.disabled { background: #f4f4f4; color: #aaa; }
+.caret { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid currentColor; flex-shrink: 0; }
+.tag { display: inline-flex; align-items: center; gap: 4px; background: var(--tag-bg); border-radius: 2px; padding: 2px 4px; }
+.pp-divider { border-top: 1px solid var(--silver-light); margin: 10px 0 2px; }
+.collapse-btn { position: absolute; bottom: 8px; right: 8px; width: 22px; height: 22px; border: 1px solid var(--outline); background: #fff; border-radius: 4px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+.main-col { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow-y: auto; }
+.metrics { display: flex; gap: 10px; background: #fff; border: 1px solid var(--silver-light); padding: 10px; flex-shrink: 0; }
+.mcard { flex: 1; border: 1px solid var(--silver-light); min-width: 0; }
+.mcard-h { background: var(--card-header-bg); font-weight: 700; font-size: 14px; padding: 6px 10px; }
+.mcard-h span { font-weight: 400; }
+.mcard-b { display: flex; }
+.metric { flex: 1; padding: 8px 8px 10px; border-right: 1px solid var(--silver-light); min-width: 0; }
+.metric:last-child { border-right: none; }
+.metric .ml { text-decoration: underline; text-decoration-color: #999; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.metric .mv { font-size: 20px; font-weight: 700; margin-top: 18px; }
+
+.content-card { flex: 1 0 auto; min-height: 640px; background: #fff; border: 1px solid var(--silver-light); display: flex; flex-direction: column; min-height: 0; }
+.section-tabs { display: flex; padding-left: 30px; border-bottom: 1px solid var(--silver-light); flex-shrink: 0; }
+.section-tab { padding: 10px 34px 8px; cursor: pointer; border-bottom: 3px solid transparent; color: var(--text-main); }
+.section-tab:hover { color: var(--veeva-blue); }
+.section-tab.active { color: var(--veeva-blue); border-bottom-color: var(--veeva-blue); }
+.tab-body { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+
+/* ---------- Filter bar ---------- */
+.filterbar { display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--silver-light); flex-shrink: 0; position: relative; }
+.filterbar-label { display: flex; align-items: center; gap: 6px; font-weight: 700; height: 26px; white-space: nowrap; }
+.gf-group { display: flex; align-items: center; gap: 16px; flex: 1; flex-wrap: wrap; }
+.gf { display: flex; align-items: center; gap: 8px; position: relative; }
+.gf-label { font-weight: 700; white-space: nowrap; }
+.gf-trigger { height: 28px; min-width: 150px; max-width: 260px; border: 1px solid var(--outline); border-radius: 2px; background: #fff; display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px; cursor: pointer; }
+.gf-trigger .val { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gf-trigger.open, .gf-trigger:focus { border-color: var(--veeva-blue); outline: none; }
+.gf-trigger.active { background: var(--tag-bg); border-color: #9cb8e6; }
+.gf-trigger.active .val { font-weight: 700; }
+.gf-menu { position: absolute; top: 100%; left: 0; right: 0; min-width: 240px; z-index: 50; background: #fff; border: 1px solid var(--outline); border-radius: 2px; box-shadow: var(--overlay-shadow); }
+.gf-menu-list { max-height: 220px; overflow: auto; padding: 5px 0; }
+.gf-menu .cb-row { height: 24px; }
+.gf-menu-foot { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-top: 1px solid var(--silver-light); font-size: 12px; color: var(--text-muted); }
+.gf-empty { color: var(--text-muted); font-style: italic; }
+.cb-row { display: flex; align-items: center; gap: 8px; padding: 3px 10px; cursor: pointer; }
+.cb-row:hover { background: var(--silver-light); }
+.cb-row .cnt { margin-left: auto; color: var(--text-muted); font-size: 12px; }
+.cb-row.zero { color: #aaa; }
+.input { height: 28px; border: 1px solid var(--outline); border-radius: 2px; padding: 0 8px; width: 100%; outline: none; background: #fff; }
+.input:focus { border-color: var(--veeva-blue); }
+select.input { padding: 0 4px; }
+.dlg-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.25); z-index: 80; display: flex; align-items: center; justify-content: center; }
+.dlg { width: 520px; background: #fff; border-radius: 4px; box-shadow: var(--overlay-shadow); }
+.dlg-h { height: 36px; background: var(--silver-lightest); border-bottom: 1px solid var(--silver-light); border-radius: 4px 4px 0 0; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; font-size: 16px; }
+.dlg-b { padding: 12px; display: flex; flex-direction: column; gap: 12px; line-height: 1.4; }
+.dlg-f { height: 48px; border-top: 1px solid var(--silver-light); padding: 0 12px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.dlg-field { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; }
+.dlg-field label { font-weight: 700; text-align: right; }
+.dlg-note { color: #555; font-size: 12px; background: var(--silver-lightest); border: 1px solid var(--silver-light); padding: 8px; border-radius: 2px; }
+.filterbar-right { display: flex; align-items: center; gap: 12px; height: 26px; white-space: nowrap; color: #555; }
+.filterbar-right b { color: var(--text-main); }
+.scope-note { color: var(--text-muted); font-size: 12px; }
+
+/* ---------- Popovers & menus ---------- */
+
+/* ---------- Graph body ---------- */
+.graph-body { flex: 1; display: flex; min-height: 0; }
+.graph-area { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
+.graph-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; gap: 12px; flex-shrink: 0; min-height: 44px; }
+.tb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tb-right { display: flex; align-items: center; gap: 8px; }
+.tb-sep { width: 1px; height: 22px; background: var(--silver-light); }
+.tb-select { height: 28px; border: 1px solid var(--outline); border-radius: 2px; padding: 0 6px; background: #fff; }
+.legend { display: flex; align-items: center; gap: 12px; color: #555; font-size: 12px; white-space: nowrap; overflow: hidden; }
+.legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+.panes { flex: 1; display: flex; min-height: 0; }
+.pane { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.pane + .pane { border-left: 1px solid var(--silver-light); }
+.pane-head { white-space: nowrap; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid var(--silver-light); border-top: 1px solid var(--silver-light); flex-shrink: 0; }
+.pane-head .meta { color: #555; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pane-scroll { flex: 1; overflow: auto; display: flex; min-height: 0; }
+.pane-scroll svg { margin: auto; display: block; flex-shrink: 0; }
+.slot { width: 20px; height: 20px; border-radius: 2px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 11px; flex-shrink: 0; }
+.slot.a { background: var(--cmp-a); }
+.slot.b { background: var(--cmp-b); }
+
+/* SVG graph */
+.g-node { cursor: pointer; }
+.g-node rect { transition: stroke .1s; }
+.g-node:hover rect.body { stroke: var(--veeva-blue); }
+.g-name { font-size: 10.5px; font-weight: 700; fill: var(--text-main); }
+.g-sub { font-size: 10px; fill: #333; }
+.g-edge { cursor: pointer; }
+.g-edge:hover path.vis { stroke: var(--veeva-blue); }
+.g-label { font-size: 10px; fill: #222; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.g-delta { font-size: 10px; font-weight: 700; }
+
+/* Compare summary */
+.cmp-summary { border-top: 1px solid var(--silver-light); padding: 8px 12px; display: flex; gap: 20px; align-items: flex-start; flex-shrink: 0; overflow-x: auto; }
+.cmp-line { border-top: 1px solid var(--silver-light); padding: 6px 12px; display: flex; gap: 16px; align-items: center; flex-shrink: 0; font-size: 12px; white-space: nowrap; overflow: hidden; }
+.cmp-line .k { color: #555; }
+.cmp-table { border-collapse: collapse; font-size: 12px; }
+.cmp-table th, .cmp-table td { padding: 3px 10px; text-align: right; border-bottom: 1px solid var(--silver-light); white-space: nowrap; }
+.cmp-table th { font-weight: 700; }
+.cmp-table td:first-child, .cmp-table th:first-child { text-align: left; padding-left: 0; color: #555; }
+.diff-pos { color: var(--error); font-weight: 700; }
+.diff-neg { color: #1e7b34; font-weight: 700; }
+.cmp-only { font-size: 12px; display: flex; flex-direction: column; gap: 6px; min-width: 260px; }
+.cmp-only .row { display: flex; gap: 6px; align-items: flex-start; }
+.cmp-only .pill { border-radius: 2px; padding: 1px 5px; font-size: 11px; display: inline-block; margin: 0 4px 3px 0; }
+
+/* Hovercard */
+.hovercard { position: absolute; z-index: 40; width: 290px; background: #fff; border: 1px solid var(--outline); border-radius: 4px; box-shadow: var(--overlay-shadow); }
+.hc-head { padding: 8px 12px; background: var(--silver-lightest); border-bottom: 1px solid var(--silver-light); display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 14px; }
+.hc-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px 6px; padding: 10px 12px; border-bottom: 1px solid var(--silver-light); }
+.hc-stats .l { color: #666; font-size: 11px; }
+.hc-stats .v { font-weight: 700; font-size: 14px; }
+.hc-sec { padding: 8px 12px 4px; color: var(--text-muted); font-size: 11px; font-weight: 700; text-transform: uppercase; }
+.hc-action { display: flex; align-items: center; gap: 8px; padding: 6px 12px; cursor: pointer; }
+.hc-action:hover { background: var(--silver-light); }
+.hc-action .sub { color: var(--text-muted); font-size: 12px; margin-left: auto; }
+.hc-foot { border-top: 1px solid var(--silver-light); padding: 8px 12px; display: flex; justify-content: flex-end; }
+
+/* ---------- Variants panel ---------- */
+.vpanel { width: 400px; border-left: 1px solid var(--silver-light); display: flex; flex-direction: column; flex-shrink: 0; position: relative; min-height: 0; }
+.vpanel.collapsed { width: 36px; }
+.vpanel.collapsed > *:not(.collapse-btn) { display: none; }
+.vpanel .collapse-btn { left: 8px; right: auto; }
+.vp-head { padding: 10px 12px 6px; }
+.vp-title { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px; }
+.vp-sub { margin-top: 6px; color: #333; }
+.vp-actions { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.vp-actions .grow { flex: 1; }
+.banner { margin: 6px 12px 0; background: var(--info-banner-bg); border: 1px solid var(--info-banner-border); padding: 6px 8px; display: flex; gap: 8px; align-items: flex-start; font-size: 12px; border-radius: 2px; }
+.banner .x { margin-left: auto; cursor: pointer; color: #777; }
+.cmp-slots { margin: 6px 12px 0; display: flex; flex-direction: column; gap: 4px; padding: 8px; border: 1px solid var(--silver-light); background: var(--silver-lightest); border-radius: 2px; }
+.cmp-slots .sr { display: flex; align-items: center; gap: 8px; }
+.cmp-slots .hint { color: var(--text-muted); font-size: 12px; }
+.vp-list { flex: 1; overflow: auto; padding: 8px 12px 4px 0; }
+.vrow { display: grid; grid-template-columns: 58px 1fr 74px; align-items: center; height: 18px; cursor: pointer; border-radius: 2px; }
+.vrow:hover { background: var(--silver-lightest); }
+.vrow .vn { text-align: right; padding-right: 10px; }
+.vrow .track { height: 12px; background: #c8c8c8; position: relative; }
+.vrow .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--veeva-blue); }
+.vrow .fill.off { background: #9a9a9a; }
+.vrow .vv { padding-left: 12px; white-space: nowrap; }
+.vrow .vv.muted { color: #999; }
+.vrow.match .vn { font-weight: 700; }
+.vrow .fill.part { background: repeating-linear-gradient(135deg, #8fb0e3 0 3px, #c8d8f2 3px 6px); }
+.vrow .vn .partial { display: inline-block; width: 10px; height: 10px; border: 1px solid var(--veeva-blue); border-radius: 2px; margin-right: 5px; vertical-align: -1px; position: relative; background: #fff; }
+.vrow .vn .partial::after { content: ''; position: absolute; left: 2px; right: 2px; top: 3.5px; height: 1.5px; background: var(--veeva-blue); }
+.oc-list { max-height: 170px; overflow: auto; padding: 4px 0; border-bottom: 1px solid var(--silver-light); }
+.oc-row { display: grid; grid-template-columns: 18px 1fr auto; gap: 6px; align-items: center; padding: 3px 12px; cursor: pointer; font-size: 12px; }
+.oc-row:hover { background: var(--silver-lightest); }
+.oc-row .m { color: #555; white-space: nowrap; }
+.vp-legend { display: flex; gap: 12px; align-items: center; color: #555; font-size: 11px; padding: 0 12px 0 58px; }
+.vp-legend i { display: inline-block; width: 14px; height: 8px; vertical-align: middle; margin-right: 4px; }
+.vp-axis { display: grid; grid-template-columns: 58px 1fr 74px; padding: 4px 12px 0 0; color: #333; }
+.vp-axis .ticks { position: relative; height: 16px; }
+.vp-axis .ticks span { position: absolute; transform: translateX(-50%); }
+.vp-axis-label { text-align: center; padding: 2px 0 30px 40px; color: #333; }
+.vcard { position: fixed; z-index: 60; width: 320px; }
+.vpath { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--silver-light); font-size: 11px; }
+.vpath .st { background: var(--silver-light); padding: 1px 5px; border-radius: 2px; }
+.vbadge { width: 14px !important; height: 14px !important; font-size: 9px !important; margin-right: 6px; vertical-align: middle; }
+
+/* ---------- Records tab ---------- */
+.list-filters { padding: 10px 16px 2px; font-size: 14px; flex-shrink: 0; }
+.lf-head { display: flex; align-items: center; gap: 12px; }
+.lf-toggle { display: inline-flex; align-items: center; gap: 8px; border: none; background: none; padding: 0; font-weight: 700; font-size: 14px; cursor: pointer; }
+.lf-caret { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid var(--text-main); transform: rotate(-90deg); transition: transform .12s; }
+.lf-caret.open { transform: none; }
+.list-filters .link { font-size: 14px; }
+.lf-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.lf-x { border: none; background: none; padding: 0; display: inline-flex; cursor: pointer; color: var(--text-main); }
+.lf-x:hover { color: var(--error); }
+.rec-wrap { flex: 1; overflow: auto; padding: 0 12px 12px; }
+.rec-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; flex-shrink: 0; gap: 12px; }
+table.grid { border-collapse: collapse; width: 100%; border-top: 4px solid var(--veeva-orange); }
+table.grid th { text-align: left; font-weight: 700; padding: 0 8px; height: 32px; border-bottom: 1px solid var(--silver-light); white-space: nowrap; position: sticky; top: 0; background: #fff; }
+table.grid td { padding: 0 8px; height: 32px; border-bottom: 1px solid var(--silver-light); white-space: nowrap; }
+table.grid td:hover { background: var(--silver-light); }
+table.grid td a { color: var(--link); text-decoration: none; }
+.empty { margin: auto; text-align: center; color: #555; padding: 40px; }
+.empty .t { font-size: 16px; font-weight: 500; color: var(--text-main); margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<!-- App header -->
+<div class="app-header">
+    <div class="brand">
+        <svg width="20" height="20" viewBox="0 0 20 20"><g fill="#1d1d1d"><rect x="1" y="1" width="4" height="4"/><rect x="8" y="1" width="4" height="4"/><rect x="15" y="1" width="4" height="4"/><rect x="1" y="8" width="4" height="4"/><rect x="8" y="8" width="4" height="4"/><rect x="15" y="8" width="4" height="4"/><rect x="1" y="15" width="4" height="4"/><rect x="8" y="15" width="4" height="4"/><rect x="15" y="15" width="4" height="4"/></g></svg>
+        Reporting
+    </div>
+    <div class="app-tab">Reports <span class="caret"></span></div>
+    <div class="spacer"></div>
+    <div class="create-btn"><span>+ Create</span><span><span class="caret" style="border-top-color:#fff"></span></span></div>
+</div>
+
+<div class="page-head">
+    <div class="crumb"><svg class="icon" viewBox="0 0 16 16"><path d="M1.5 3.5h5l1.5 1.5h6.5v8h-13z"/></svg>Process Monitor</div>
+    <div class="title-row">
+        <h1><span class="star">★</span>Submissions <svg class="icon" viewBox="0 0 16 16"><path d="M11 2.5l2.5 2.5-8 8H3v-2.5z"/></svg></h1>
+        <div class="head-right">
+            <div class="last-ran">Last ran by admin kendall about 10 hours ago</div>
+            <div class="head-actions">
+                <button class="btn btn-ghost"><svg class="icon" viewBox="0 0 16 16"><path d="M11 2.5l2.5 2.5-8 8H3v-2.5z"/></svg>Metrics</button>
+                <button class="btn" disabled>Save</button>
+                <button class="btn btn-primary">Run</button>
+                <button class="icon-btn" style="font-weight:700;font-size:16px">⋯</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="workspace">
+    <!-- Process panel -->
+    <aside class="process-panel" id="process-panel">
+        <div class="pp-label" style="margin-top:0">Process*</div>
+        <div class="fake-select disabled">Submission <span class="caret"></span></div>
+        <div class="pp-label">Subprocess</div>
+        <div class="fake-select">&nbsp;<span class="caret"></span></div>
+        <div class="pp-divider"></div>
+        <div class="pp-label"><span class="dot" style="border-color:#5cb85c"></span>Cycle Time Start (First Time In)*</div>
+        <div class="fake-select tall"><span class="tag">Planned ✕</span><span class="caret"></span></div>
+        <div class="pp-divider"></div>
+        <div class="pp-label"><span class="dot" style="border-color:#d9534f"></span>Cycle Time End (Last Time Entered)*</div>
+        <div class="fake-select tall"><span class="tag">Archived ✕</span><span class="caret"></span></div>
+        <div class="pp-divider"></div>
+        <div class="pp-label">Date*</div>
+        <div class="fake-select">Created Date <span class="caret"></span></div>
+        <div class="pp-label">Timeframe*</div>
+        <div class="fake-select">Is in the last <span class="caret"></span></div>
+        <div style="display:flex;gap:8px"><div class="fake-select" style="flex:1">8</div><div class="fake-select" style="flex:1">months <span class="caret"></span></div></div>
+        <div class="pp-label" style="margin-top:14px;justify-content:space-between">
+            <span style="display:flex;align-items:center;gap:6px"><span style="font-size:9px">▶</span>Additional Filters (0)</span>
+            <span style="color:#555">⊕</span>
+        </div>
+        <button class="collapse-btn" onclick="togglePanel('process-panel')" title="Collapse">«</button>
+    </aside>
+
+    <div class="main-col">
+        <div class="metrics" id="metrics"></div>
+
+        <div class="content-card">
+            <div class="section-tabs" id="section-tabs">
+                <div class="section-tab" data-tab="overview">Overview</div>
+                <div class="section-tab" data-tab="graph">Process Graph</div>
+                <div class="section-tab" data-tab="records">Records</div>
+            </div>
+            <div class="filterbar" id="filterbar"></div>
+            <div class="tab-body" id="tab-overview" style="display:none">
+                <div class="empty"><div class="t">Overview charts</div>Unchanged in this prototype. The Process Graph tab holds the new filter controls.</div>
+            </div>
+            <div class="tab-body" id="tab-graph">
+                <div class="graph-body">
+                    <div class="graph-area" id="graph-area">
+                        <div class="graph-toolbar" id="graph-toolbar"></div>
+                        <div class="panes" id="panes"></div>
+                        <div id="cmp-summary"></div>
+                    </div>
+                    <aside class="vpanel" id="vpanel"></aside>
+                </div>
+            </div>
+            <div class="tab-body" id="tab-records" style="display:none"></div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+// =====================================================================
+//  PROCESS DEFINITION
+// =====================================================================
+const STATES = [
+    { id: 'P',    name: 'Planned',                   layer: 0, lane: 1, base: 2.8, kind: 'start' },
+    { id: 'IP',   name: 'In Progress',               layer: 1, lane: 1, base: 6.5 },
+    { id: 'DEF',  name: 'Deferred',                  layer: 2, lane: 0, base: 12 },
+    { id: 'RFS',  name: 'Ready for Submission',      layer: 3, lane: 1, base: 3.0 },
+    { id: 'DIST', name: 'Distributed',               layer: 4, lane: 0, base: 13 },
+    { id: 'SHA',  name: 'Sent to Health Authority',  layer: 4, lane: 1, base: 2.8 },
+    { id: 'WD',   name: 'Withdrawn',                 layer: 4, lane: 2, base: 0, terminal: true },
+    { id: 'HAR',  name: 'Health Authority Received', layer: 5, lane: 1, base: 2.5 },
+    { id: 'ARC',  name: 'Archived',                  layer: 6, lane: 1, base: 0, kind: 'end', terminal: true },
+];
+const S = Object.fromEntries(STATES.map(s => [s.id, s]));
+const TARGET_DAYS = 30;
+const MAX_BARS = 20; // variants past the 20th roll up into "Others"
+
+const VARIANT_DEFS = [
+    ['P IP RFS SHA HAR ARC', 330],
+    ['P IP DEF RFS SHA HAR ARC', 46],
+    ['P IP RFS DIST HAR ARC', 40],
+    ['P IP RFS SHA HAR', 22],
+    ['P IP DEF RFS DIST HAR ARC', 20],
+    ['P IP RFS SHA IP RFS SHA HAR ARC', 18],
+    ['P IP RFS', 18],
+    ['P IP DEF IP RFS SHA HAR ARC', 14],
+    ['P IP DEF', 13],
+    ['P IP', 11],
+    ['P IP RFS SHA HAR RFS SHA HAR ARC', 9],
+    ['P IP RFS DIST SHA HAR ARC', 9],
+    ['P IP WD', 8],
+    ['P IP RFS WD', 7],
+    ['P IP DEF WD', 6],
+    ['P IP RFS DIST HAR RFS SHA HAR ARC', 5],
+    ['P IP RFS DIST HAR', 4],
+    ['P IP DEF RFS DIST SHA HAR ARC', 4],
+    ['P IP DEF RFS SHA IP RFS SHA HAR ARC', 3],
+    ['P IP DEF IP DEF RFS SHA HAR ARC', 3],
+    ['P IP RFS SHA IP DEF RFS SHA HAR ARC', 3],
+    ['P IP DEF RFS SHA HAR', 2.5],
+    ['P IP DEF RFS WD', 2.5],
+    ['P IP DEF RFS DIST HAR', 2],
+    ['P IP RFS SHA IP RFS', 2],
+    ['P IP DEF IP RFS', 2],
+    ['P IP DEF RFS SHA HAR RFS SHA HAR ARC', 2.5],
+    ['P IP RFS DIST SHA HAR', 2],
+    ['P IP RFS SHA IP WD', 2],
+    ['P IP DEF IP WD', 1.5],
+    ['P IP RFS DIST HAR RFS DIST HAR ARC', 2],
+    ['P IP RFS SHA HAR RFS SHA HAR', 1.5],
+].map(([p, w]) => {
+    const path = p.split(' ');
+    return {
+        path, w,
+        usesDist: path.includes('DIST'),
+        usesDef: path.includes('DEF'),
+        rework: new Set(path).size < path.length,
+        withdrawn: path[path.length - 1] === 'WD',
+        inflight: !['ARC', 'WD'].includes(path[path.length - 1]),
+    };
+});
+
+// =====================================================================
+//  SYNTHETIC RECORDS (seeded so the prototype is stable between loads)
+// =====================================================================
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rng = mulberry32(20261002);
+const rnorm = () => Math.sqrt(-2 * Math.log(rng() || 1e-9)) * Math.cos(2 * Math.PI * rng());
+function pick(weighted) { // [[value, weight], ...]
+    const tot = weighted.reduce((s, x) => s + x[1], 0);
+    let r = rng() * tot;
+    for (const [v, w] of weighted) { if ((r -= w) <= 0) return v; }
+    return weighted[weighted.length - 1][0];
+}
+const DAY = 86400000;
+const TODAY = new Date(2026, 9, 2).getTime();
+const HA_BY_REGION = {
+    'North America': [['FDA', .8], ['Health Canada', .2]],
+    'EU': [['EMA', .6], ['MHRA', .25], ['Swissmedic', .15]],
+    'APAC': [['PMDA', .5], ['TGA', .3], ['NMPA', .2]],
+    'LATAM': [['ANVISA', .6], ['COFEPRIS', .4]],
+};
+const OWNERS = ['Priya Nair', 'Marcus Lee', 'Elena Rossi', 'Tom Becker', 'Aisha Khan', 'Daniel Ortiz', 'Grace Liu', 'Sam Patel'];
+const PRODUCTS = ['Cholecap', 'Restolar', 'Labrinone', 'Nyaxa', 'Gludacta', 'Vanaxin'];
+
+const RECORDS = [];
+for (let i = 0; i < 640; i++) {
+    const r = { id: 'SUB-' + String(4100 + i).padStart(6, '0') };
+    r.type = pick([['Original Application', .2], ['Amendment', .35], ['Supplement', .2], ['Annual Report', .1], ['Variation', .15]]);
+    r.region = pick([['North America', .4], ['EU', .3], ['APAC', .2], ['LATAM', .1]]);
+    r.ha = pick(HA_BY_REGION[r.region]);
+    r.product = PRODUCTS[Math.floor(rng() * PRODUCTS.length)];
+    r.priority = pick([['High', .25], ['Medium', .5], ['Low', .25]]);
+    r.owner = OWNERS[Math.floor(rng() * OWNERS.length)];
+    r.format = pick([['eCTD', .8], ['NeeS', .15], ['Paper', .05]]);
+    const age = Math.floor(rng() * 240) + 1;
+    r.created = TODAY - age * DAY;
+
+    // Variant choice is nudged by attributes so filters visibly reshape the graph
+    const v = pick(VARIANT_DEFS.map(d => {
+        let m = 1;
+        if (d.usesDist) m *= (r.format !== 'eCTD' ? 3 : 1) * (r.region === 'EU' ? 1.8 : 1);
+        if (d.usesDef) m *= r.priority === 'Low' ? 2.5 : r.priority === 'High' ? 0.4 : 1;
+        if (d.rework) m *= (r.type === 'Original Application' ? 2 : 1) * (r.region === 'APAC' ? 1.6 : 1);
+        if (d.inflight) m *= age < 60 ? 4 : age < 120 ? 1 : 0.15;
+        if (d.withdrawn) m *= r.type === 'Variation' ? 2.2 : 1;
+        return [d, d.w * m];
+    }));
+    r.path = v.path;
+    r.pathKey = v.path.join('>');
+    r.transitions = [];
+    for (let k = 1; k < v.path.length; k++) r.transitions.push(v.path[k - 1] + '>' + v.path[k]);
+    r.rework = v.rework;
+
+    const pf = (r.priority === 'High' ? .75 : r.priority === 'Low' ? 1.2 : 1) * (r.type === 'Original Application' ? 1.3 : 1);
+    r.dur = {};
+    let total = 0;
+    v.path.forEach(sid => {
+        if (S[sid].terminal) return;
+        const d = Math.max(0.2, S[sid].base * Math.exp(0.45 * rnorm()) * pf);
+        r.dur[sid] = (r.dur[sid] || 0) + d;
+        total += d;
+    });
+    Object.keys(r.dur).forEach(k => r.dur[k] = Math.round(r.dur[k] * 10) / 10);
+    const last = v.path[v.path.length - 1];
+    r.status = S[last].name;
+    r.completed = last === 'ARC';
+    r.cycle = r.completed ? Math.round(total * 10) / 10 : null;
+    r.late = r.completed ? (r.cycle > TARGET_DAYS ? 'Yes' : 'No') : 'Not Completed';
+    r.stateChanges = v.path.length - 1;
+    r.enteredStart = r.created + Math.floor(rng() * 2) * DAY;
+    r.enteredEnd = r.completed ? Math.min(TODAY, r.enteredStart + r.cycle * DAY) : null;
+    r.plannedDate = r.created + Math.round(20 + rng() * 40) * DAY;
+    const typeAbbr = { 'Original Application': 'Original', 'Amendment': 'Amendment', 'Supplement': 'Supplement', 'Annual Report': 'Annual Report', 'Variation': 'Variation' }[r.type];
+    r.name = `${r.product} ${typeAbbr} ${String(10 + (i * 7) % 90).padStart(4, '0')} (${r.ha})`;
+    RECORDS.push(r);
+}
+
+// Stable variant numbers ranked on the unfiltered population
+(function numberVariants() {
+    const counts = {};
+    RECORDS.forEach(r => counts[r.pathKey] = (counts[r.pathKey] || 0) + 1);
+    const ranked = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+    window.VARIANT_NUM = Object.fromEntries(ranked.map((k, i) => [k, i + 1]));
+    RECORDS.forEach(r => r.vnum = VARIANT_NUM[r.pathKey]);
+})();
+const ALL_EDGES = [...new Set(RECORDS.flatMap(r => r.transitions))];
+const transLabel = t => { const [a, b] = t.split('>'); return `${S[a].name} → ${S[b].name}`; };
+
+// =====================================================================
+//  GRAPH FILTER FIELDS
+//  Only bounded picklist / Yes-No fields are eligible: the view pre-computes
+//  the graph for every value combination of the (at most) two configured fields.
+// =====================================================================
+const FIELDS = [
+    { key: 'type', group: 'Submission Fields', label: 'Submission Type', get: r => r.type, options: ['Original Application', 'Amendment', 'Supplement', 'Annual Report', 'Variation'] },
+    { key: 'region', group: 'Submission Fields', label: 'Region', get: r => r.region, options: Object.keys(HA_BY_REGION) },
+    { key: 'ha', group: 'Submission Fields', label: 'Health Authority', get: r => r.ha, options: Object.values(HA_BY_REGION).flat().map(x => x[0]) },
+    { key: 'product', group: 'Submission Fields', label: 'Product', get: r => r.product, options: PRODUCTS },
+    { key: 'priority', group: 'Submission Fields', label: 'Priority', get: r => r.priority, options: ['High', 'Medium', 'Low'] },
+    { key: 'format', group: 'Submission Fields', label: 'Dossier Format', get: r => r.format, options: ['eCTD', 'NeeS', 'Paper'] },
+    { key: 'owner', group: 'Submission Fields', label: 'Submission Owner', get: r => r.owner, options: OWNERS },
+    { key: 'status', group: 'Process', label: 'Current State', get: r => r.status, options: STATES.map(s => s.name) },
+    { key: 'late', group: 'Process', label: 'Completed Late', get: r => r.late, options: ['Yes', 'No', 'Not Completed'] },
+    { key: 'rework', group: 'Process', label: 'Rework', get: r => r.rework ? 'Yes' : 'No', options: ['Yes', 'No'] },
+];
+const FIELD = Object.fromEntries(FIELDS.map(f => [f.key, f]));
+const MAX_GRAPH_FILTERS = 2;
+
+// A slot with no values chosen means "All"
+const applyFilters = (skipSlot) => RECORDS.filter(r => state.filterConfig.every((key, i) =>
+    !key || i === skipSlot || !state.filterValues[i].length || state.filterValues[i].includes(FIELD[key].get(r))));
+
+// =====================================================================
+//  STATE
+// =====================================================================
+const state = {
+    tab: 'graph',
+    filterConfig: ['region', 'type'],  // configured on the Process View (Settings)
+    filterValues: [[], []],            // chosen values per configured filter; [] = All
+    openFilter: null,                  // index of the open filter dropdown
+    configOpen: false,                 // Graph Filters configuration dialog
+    selected: new Set(),  // empty = all variants
+    highlight: null,      // { kind: 'state'|'trans', id, mode: 'with'|'without' } from quick action
+    compare: null,        // { a: vnum, b: vnum }
+    orient: 'V',
+    zoom: 'fit',
+    comparePick: null,    // vnum waiting for a second variant to compare against
+    summaryOpen: false,
+    hover: null,          // hovercard
+    listFilters: [],      // Records tab list filters: [{ field, op, value, test }]
+    listFiltersOpen: true,
+};
+let D = {}; // derived data
+
+function derive() {
+    const filtered = applyFilters();
+    const byV = new Map();
+    filtered.forEach(r => {
+        if (!byV.has(r.vnum)) byV.set(r.vnum, { vnum: r.vnum, path: r.path, transitions: r.transitions, recs: [] });
+        byV.get(r.vnum).recs.push(r);
+    });
+    const variants = [...byV.values()].map(v => {
+        const done = v.recs.filter(r => r.completed);
+        v.count = v.recs.length;
+        v.avg = done.length ? avg(done.map(r => r.cycle)) : null;
+        return v;
+    }).sort((a, b) => b.count - a.count || a.vnum - b.vnum);
+    const present = new Set(variants.map(v => v.vnum));
+    [...state.selected].forEach(n => { if (!present.has(n)) state.selected.delete(n); });
+    if (state.compare) {
+        const pool = variants.map(v => v.vnum);
+        if (!present.has(state.compare.a)) state.compare.a = pool.find(n => n !== state.compare.b) ?? null;
+        if (!present.has(state.compare.b)) state.compare.b = pool.find(n => n !== state.compare.a) ?? null;
+    }
+    const visible = state.selected.size ? filtered.filter(r => state.selected.has(r.vnum)) : filtered;
+    D = { filtered, variants, byNum: Object.fromEntries(variants.map(v => [v.vnum, v])), visible,
+          top: variants.slice(0, MAX_BARS), others: variants.slice(MAX_BARS),
+          rank: Object.fromEntries(variants.map((v, i) => [v.vnum, i + 1])) };
+}
+
+// Variants are tracked internally by a stable id (vnum) so selections survive filter changes,
+// but they are always *labelled* by their current frequency rank.
+const rankOf = n => D.rank?.[n] ?? '–';
+
+// =====================================================================
+//  HELPERS
+// =====================================================================
+const avg = a => a.reduce((s, x) => s + x, 0) / a.length;
+function quantile(a, q) { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); const p = (s.length - 1) * q, lo = Math.floor(p), hi = Math.ceil(p); return s[lo] + (s[hi] - s[lo]) * (p - lo); }
+const fmt1 = n => n == null || isNaN(n) ? '–' : (Math.round(n * 10) / 10).toString();
+const fmtPct = n => (Math.round(n * 1000) / 10) + '%';
+function fmtDate(v) { if (!v) return ''; const d = new Date(typeof v === 'string' ? v + 'T00:00' : v); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ICON = {
+    filter: '<svg class="icon" viewBox="0 0 16 16"><path d="M2 3h12l-4.5 5.5V13l-3 1.5V8.5z"/></svg>',
+    x: '<svg class="icon" viewBox="0 0 16 16" style="width:11px;height:11px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>',
+    plus: '<svg class="icon" viewBox="0 0 16 16" style="width:12px;height:12px"><path d="M8 3v10M3 8h10"/></svg>',
+    back: '<svg class="icon" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg>',
+    compare: '<svg class="icon" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="5.5" height="11"/><rect x="9" y="2.5" width="5.5" height="11"/></svg>',
+    search: '<svg class="icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3.5 3.5"/></svg>',
+    swap: '<svg class="icon" viewBox="0 0 16 16"><path d="M3 5h10l-3-3M13 11H3l3 3"/></svg>',
+    expand: '<svg class="icon" viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4M2 2l4.5 4.5M14 2L9.5 6.5M14 14l-4.5-4.5M2 14l4.5-4.5"/></svg>',
+    export: '<svg class="icon" viewBox="0 0 16 16"><path d="M9 2.5H3.5v11H9M7 8h7M11.5 5.5L14 8l-2.5 2.5"/></svg>',
+    path: '<svg class="icon" viewBox="0 0 16 16"><circle cx="3.5" cy="3.5" r="2"/><circle cx="12.5" cy="12.5" r="2"/><path d="M5.5 3.5h4a2.5 2.5 0 010 5h-3a2.5 2.5 0 000 5h4"/></svg>',
+    gear: '<svg class="icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg>',
+    xCircle: '<svg class="icon" viewBox="0 0 16 16" style="width:15px;height:15px"><circle cx="8" cy="8" r="6.3"/><path d="M5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4"/></svg>',
+    records: '<svg class="icon" viewBox="0 0 16 16"><path d="M2.5 3.5h11M2.5 8h11M2.5 12.5h11"/></svg>',
+};
+
+// =====================================================================
+//  METRICS (top cards — scoped to the Process View, not the graph filters)
+// =====================================================================
+function renderMetrics() {
+    const done = RECORDS.filter(r => r.completed), cyc = done.map(r => r.cycle);
+    const ftr = RECORDS.filter(r => !r.rework).length / RECORDS.length;
+    const late = done.filter(r => r.late === 'Yes').length;
+    const card = (title, unit, items) => `<div class="mcard"><div class="mcard-h">${title} ${unit ? `<span>(${unit})</span>` : ''}</div><div class="mcard-b">${items.map(([l, v]) => `<div class="metric"><div class="ml">${l}</div><div class="mv">${v}</div></div>`).join('')}</div></div>`;
+    document.getElementById('metrics').innerHTML =
+        card('Cycle Time', 'Days', [['Average', fmt1(avg(cyc))], ['Median', fmt1(quantile(cyc, .5))], ['1st Quartile', fmt1(quantile(cyc, .25))], ['3rd Quartile', fmt1(quantile(cyc, .75))]]) +
+        card('Volume', '', [['Cycle Started', RECORDS.length], ['Cycle Completed', done.length]]) +
+        card('Quality', '', [['First Time Right %', fmtPct(ftr)], ['Number of Variants', Object.keys(VARIANT_NUM).length], ['Completed Late', late], ['Completed on Time', done.length - late]]);
+}
+
+// =====================================================================
+//  FILTER BAR — two pre-defined filters from the Process View configuration
+// =====================================================================
+function filterValueLabel(i) {
+    const v = state.filterValues[i];
+    if (!v.length) return 'All';
+    return v.length <= 2 ? v.join(', ') : `${v.length} selected`;
+}
+
+function renderFilterBar() {
+    const bar = document.getElementById('filterbar');
+    bar.style.display = state.tab === 'graph' ? '' : 'none'; // graph-only; the Records tab has its own filtering
+    const configured = state.filterConfig.map((k, i) => [k, i]).filter(([k]) => k);
+    const anyActive = state.filterValues.some(v => v.length);
+    const dropdowns = configured.map(([key, i]) => {
+        const F = FIELD[key], open = state.openFilter === i, active = state.filterValues[i].length > 0;
+        let menu = '';
+        if (open) {
+            const base = applyFilters(i);
+            const rows = F.options.map(o => {
+                const c = base.filter(r => F.get(r) === o).length;
+                return `<label class="cb-row ${c ? '' : 'zero'}"><input type="checkbox" data-fv="${i}" value="${esc(o)}" ${state.filterValues[i].includes(o) ? 'checked' : ''}><span>${esc(o)}</span><span class="cnt">${c}</span></label>`;
+            }).join('');
+            menu = `<div class="gf-menu" data-gf-menu="${i}"><div class="gf-menu-list">${rows}</div>
+                <div class="gf-menu-foot"><span>Counts reflect the other filter</span><button class="link" data-act="gf-clear" data-i="${i}">Clear</button></div></div>`;
+        }
+        return `<div class="gf"><span class="gf-label">${esc(F.label)}</span>
+            <button class="gf-trigger ${open ? 'open' : ''} ${active ? 'active' : ''}" data-gf="${i}" title="${esc(filterValueLabel(i))}"><span class="val">${esc(filterValueLabel(i))}</span><span class="caret"></span></button>${menu}</div>`;
+    }).join('');
+    bar.innerHTML = `
+        <div class="filterbar-label">${ICON.filter}Graph Filters</div>
+        <div class="gf-group">
+            ${dropdowns || `<span class="gf-empty">No graph filters configured for this Process View.</span>`}
+            ${anyActive ? `<button class="link" data-act="clear-filters">Clear All</button>` : ''}
+        </div>
+        <div class="filterbar-right">
+            <span><b>${D.filtered.length}</b> of ${RECORDS.length} records</span>
+            <button class="icon-btn" data-act="open-config" title="Configure Graph Filters">${ICON.gear}</button>
+        </div>`;
+}
+
+// ---------- Configuration dialog (part of the Process View's saved settings) ----------
+function renderConfigDialog() {
+    document.getElementById('cfg-dialog')?.remove();
+    if (!state.configOpen) return;
+    const draft = state.configDraft;
+    const groups = ['Submission Fields', 'Process'];
+    const sel = (i) => `<select class="input" data-cfg="${i}">
+        <option value="" ${!draft[i] ? 'selected' : ''}>None</option>
+        ${groups.map(g => `<optgroup label="${g}">${FIELDS.filter(f => f.group === g).map(f =>
+            `<option value="${f.key}" ${draft[i] === f.key ? 'selected' : ''} ${draft[1 - i] === f.key ? 'disabled' : ''}>${esc(f.label)} (${f.options.length} values)</option>`).join('')}</optgroup>`).join('')}
+    </select>`;
+    const combos = draft.filter(Boolean).reduce((n, k) => n * (FIELD[k].options.length + 1), 1);
+    const changed = draft.join() !== state.filterConfig.join();
+    const el = document.createElement('div');
+    el.className = 'dlg-backdrop'; el.id = 'cfg-dialog';
+    el.innerHTML = `<div class="dlg" role="dialog" aria-label="Graph Filters">
+        <div class="dlg-h"><span>Graph Filters</span><button class="icon-btn" data-act="cfg-cancel">${ICON.x}</button></div>
+        <div class="dlg-b">
+            <div>Choose up to ${MAX_GRAPH_FILTERS} fields that viewers can use to filter the Process Graph and Variants panel. Only picklist and Yes/No fields on the process are available.</div>
+            <div class="dlg-field"><label>Filter 1</label>${sel(0)}</div>
+            <div class="dlg-field"><label>Filter 2</label>${sel(1)}</div>
+            <div class="dlg-note">When the view runs, Process Monitor pre-computes the graph for <b>${combos}</b> value combinations, including “All”. ${changed ? '<br><b>Saving will re-run this Process View.</b>' : ''}</div>
+        </div>
+        <div class="dlg-f"><button class="btn btn-ghost" data-act="cfg-cancel">Cancel</button><button class="btn btn-primary" data-act="cfg-save">Save</button></div>
+    </div>`;
+    document.body.appendChild(el);
+}
+
+// =====================================================================
+//  GRAPH LAYOUT (orthogonal, stable across selections)
+// =====================================================================
+const LAYOUTS = {};
+function computeLayout(orient) {
+    if (LAYOUTS[orient]) return LAYOUTS[orient];
+    // c = cross axis (horizontal in Vertical view), m = main/flow axis
+    const d = orient === 'V' ? { cs: 172, ms: 36, laneGap: 206, layerGap: 80, pad: 20, lead: 46, sp: 20, bend: 16 }
+                             : { cs: 44, ms: 164, laneGap: 104, layerGap: 222, pad: 30, lead: 60, sp: 9, bend: 22 };
+    const N = {};
+    STATES.forEach(s => {
+        const c = d.pad + d.lead + s.lane * d.laneGap + d.cs / 2, m = d.pad + s.layer * d.layerGap + d.ms / 2;
+        N[s.id] = { c, m, c0: c - d.cs / 2, c1: c + d.cs / 2, m0: m - d.ms / 2, m1: m + d.ms / 2, lane: s.lane, layer: s.layer };
+    });
+    const fwd = [], back = [], same = [];
+    ALL_EDGES.forEach(e => {
+        const [s, t] = e.split('>');
+        (S[s].layer < S[t].layer ? fwd : S[s].layer > S[t].layer ? back : same).push({ e, s, t });
+    });
+    const portSpread = (list, center, size, maxSp) => {
+        const n = list.length, sp = n > 1 ? Math.min(maxSp, size * 0.7 / (n - 1)) : 0;
+        return list.map((x, i) => center + (i - (n - 1) / 2) * sp);
+    };
+    const outP = {}, inP = {};
+    STATES.forEach(st => {
+        const outs = fwd.filter(x => x.s === st.id).sort((a, b) => N[a.t].c - N[b.t].c || N[a.t].m - N[b.t].m);
+        portSpread(outs, N[st.id].c, d.cs, d.sp).forEach((c, i) => outP[outs[i].e] = c);
+        const ins = fwd.filter(x => x.t === st.id).sort((a, b) => N[a.s].c - N[b.s].c || N[b.s].m - N[a.s].m);
+        portSpread(ins, N[st.id].c, d.cs, d.sp).forEach((c, i) => inP[ins[i].e] = c);
+    });
+    const R = {};
+    fwd.forEach(({ e, s, t }) => {
+        const a = N[s], b = N[t], pc = outP[e], qc = inP[e];
+        const bm = a.lane === b.lane ? (a.m1 + b.m0) / 2 : a.m1 + d.bend;
+        const pts = Math.abs(pc - qc) < 0.5 ? [[pc, a.m1], [qc, b.m0]] : [[pc, a.m1], [pc, bm], [qc, bm], [qc, b.m0]];
+        R[e] = { pts };
+    });
+    same.forEach(({ e, s, t }) => {
+        const a = N[s], b = N[t], dir = b.c > a.c ? 1 : -1;
+        R[e] = { pts: [[dir > 0 ? a.c1 : a.c0, a.m], [dir > 0 ? b.c0 : b.c1, b.m]] };
+    });
+    // Back edges (rework loops) route through side channels
+    const maxC = Math.max(...Object.values(N).map(n => n.c1)), minC = Math.min(...Object.values(N).map(n => n.c0));
+    back.forEach(x => x.side = (N[x.s].lane + N[x.t].lane) / 2 < 1 ? -1 : 1);
+    const sidePorts = {};
+    back.forEach(x => {
+        [[x.s, 'o'], [x.t, 'i']].forEach(([nid, k]) => { const key = nid + '|' + x.side; (sidePorts[key] = sidePorts[key] || []).push({ x, k }); });
+    });
+    const sideM = {};
+    Object.entries(sidePorts).forEach(([key, list]) => {
+        const nid = key.split('|')[0];
+        list.sort((p, q) => (S[p.k === 'o' ? p.x.t : p.x.s].layer) - (S[q.k === 'o' ? q.x.t : q.x.s].layer));
+        portSpread(list, N[nid].m, d.ms, orient === 'V' ? 9 : 20).forEach((m, i) => sideM[list[i].x.e + list[i].k] = m);
+    });
+    [-1, 1].forEach(side => {
+        back.filter(x => x.side === side).sort((p, q) => (S[p.s].layer - S[p.t].layer) - (S[q.s].layer - S[q.t].layer)).forEach((x, k) => {
+            const ch = side > 0 ? maxC + 22 + k * 14 : minC - 22 - k * 14;
+            const a = N[x.s], b = N[x.t];
+            const ac = side > 0 ? a.c1 : a.c0, bc = side > 0 ? b.c1 : b.c0;
+            R[x.e] = { pts: [[ac, sideM[x.e + 'o']], [ch, sideM[x.e + 'o']], [ch, sideM[x.e + 'i']], [bc, sideM[x.e + 'i']]], back: true };
+        });
+    });
+    // label anchor = midpoint of longest segment
+    Object.values(R).forEach(r => {
+        let best = 0, lp = null;
+        for (let i = 1; i < r.pts.length; i++) {
+            const [c1, m1] = r.pts[i - 1], [c2, m2] = r.pts[i], len = Math.abs(c2 - c1) + Math.abs(m2 - m1);
+            if (len > best) { best = len; lp = [(c1 + c2) / 2, (m1 + m2) / 2]; }
+        }
+        r.label = lp;
+    });
+    let cMax = maxC, mMax = 0;
+    Object.values(R).forEach(r => r.pts.forEach(([c]) => cMax = Math.max(cMax, c)));
+    Object.values(N).forEach(n => mMax = Math.max(mMax, n.m1));
+    const map = orient === 'V' ? (c, m) => [c, m] : (c, m) => [m, c];
+    const [w, h] = map(cMax + d.pad + 20, mMax + d.pad);
+    return LAYOUTS[orient] = { d, N, R, map, w, h };
+}
+
+function graphStats(recs) {
+    const st = {}, ed = {};
+    recs.forEach(r => {
+        new Set(r.path).forEach(sid => { (st[sid] = st[sid] || { count: 0, durs: [] }).count++; if (r.dur[sid] != null) st[sid].durs.push(r.dur[sid]); });
+        r.transitions.forEach(t => ed[t] = (ed[t] || 0) + 1);
+    });
+    Object.values(st).forEach(s => s.avg = s.durs.length ? avg(s.durs) : null);
+    return { st, ed, total: recs.length };
+}
+
+// opts: { unique: {states:Set, edges:Set, color}, delta: {sid:number}, highlight }
+function buildSVG(gs, opts = {}) {
+    const L = computeLayout(state.orient), { d, N, R, map } = L;
+    const maxE = Math.max(1, ...Object.values(gs.ed));
+    const hl = opts.highlight;
+    const uq = opts.unique;
+    let out = `<defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#1d1d1d"/></marker>
+        <marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="${uq?.color || '#1453b8'}"/></marker>
+        <marker id="ah-or" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#e07d10"/></marker>
+    </defs>`;
+    // edges
+    const labels = [];
+    Object.entries(gs.ed).forEach(([e, cnt]) => {
+        const r = R[e]; if (!r) return;
+        const ptsXY = r.pts.map(([c, m]) => map(c, m));
+        const dpath = 'M' + ptsXY.map(p => p.join(',')).join(' L');
+        const w = 1.2 + 4 * Math.sqrt(cnt / maxE);
+        const isHl = hl && hl.kind === 'trans' && hl.id === e;
+        const isUq = uq && uq.edges.has(e);
+        const color = isHl ? '#e07d10' : isUq ? uq.color : '#1d1d1d';
+        const marker = isHl ? 'ah-or' : isUq ? 'ah-blue' : 'ah';
+        out += `<g class="g-edge" data-edge="${e}"><path d="${dpath}" fill="none" stroke="transparent" stroke-width="12"/>
+            <path class="vis" d="${dpath}" fill="none" stroke="${color}" stroke-width="${w.toFixed(2)}" marker-end="url(#${marker})" ${r.back ? 'stroke-dasharray="0"' : ''}/></g>`;
+        const [lx, ly] = map(...r.label);
+        labels.push(`<text class="g-label" x="${lx}" y="${ly + 3.5}" text-anchor="middle" ${isUq ? `style="fill:${uq.color};font-weight:700"` : ''}>${cnt}</text>`);
+    });
+    out += labels.join('');
+    // nodes
+    STATES.forEach(s => {
+        const n = N[s.id], info = gs.st[s.id];
+        const [cx, cy] = map(n.c, n.m);
+        const [nw, nh] = map(d.cs, d.ms);
+        const x = cx - nw / 2, y = cy - nh / 2;
+        let fill = '#fff', stroke = '#9a9a9a', sw = 1;
+        if (s.kind === 'start') { fill = '#d9f2d9'; stroke = '#5cb85c'; }
+        if (s.kind === 'end') { fill = '#f8b4b4'; stroke = '#d9534f'; }
+        if (!info) return; // states outside the shown variants are not drawn
+        if (uq && uq.states.has(s.id)) { stroke = uq.color; sw = 2.5; }
+        const isHl = hl && hl.kind === 'state' && hl.id === s.id;
+        if (isHl) { stroke = '#e07d10'; sw = 2.5; }
+        const sub = `${info.count} | ${info.avg == null ? '–' : fmt1(info.avg) + ' Days'}`;
+        out += `<g class="g-node" data-node="${s.id}">
+            <rect class="body" x="${x}" y="${y}" width="${nw}" height="${nh}" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+            <text class="g-name" x="${cx}" y="${cy - 2}" text-anchor="middle">${esc(s.name)}</text>
+            <text class="g-sub" x="${cx}" y="${cy + 11}" text-anchor="middle">${sub}</text>`;
+        if (opts.delta && opts.delta[s.id] != null && Math.abs(opts.delta[s.id]) >= 0.5) {
+            const dv = opts.delta[s.id];
+            const [tx, ty] = state.orient === 'V' ? [x + nw + 6, cy + 4] : [cx, y + nh + 13];
+            out += `<text class="g-delta" x="${tx}" y="${ty}" text-anchor="${state.orient === 'V' ? 'start' : 'middle'}" fill="${dv > 0 ? '#ce1300' : '#1e7b34'}">${dv > 0 ? '+' : ''}${fmt1(dv)}d</text>`;
+        }
+        out += '</g>';
+    });
+    return { svg: out, w: L.w, h: L.h };
+}
+
+// =====================================================================
+//  GRAPH AREA RENDER
+// =====================================================================
+function effectiveZoom(paneEl, w, h) {
+    if (state.zoom !== 'fit') return state.zoom;
+    const W = paneEl.clientWidth - 24, H = paneEl.clientHeight - 24;
+    return Math.max(0.6, Math.min(1.25, W / w, H / h));
+}
+
+function renderGraphArea() {
+    const tb = document.getElementById('graph-toolbar');
+    const panes = document.getElementById('panes');
+    const sum = document.getElementById('cmp-summary');
+    const cmp = state.compare;
+
+    let legend = '';
+    if (cmp) legend = `<div class="legend"><span><i style="background:var(--cmp-a)"></i>Only in A</span><span><i style="background:var(--cmp-b)"></i>Only in B</span><span title="Difference in average time in state, B vs A"><b style="color:#ce1300">+d</b>/<b style="color:#1e7b34">−d</b> time in state, B vs A</span></div>`;
+    else if (state.selected.size) legend = `<div class="legend"><span>Showing <b>${state.selected.size}</b> of ${D.variants.length} variants · ${D.visible.length} records</span><button class="link" data-act="select-all">Show all variants</button></div>`;
+    else legend = `<div class="legend"><span>All ${D.variants.length} variants · ${D.visible.length} records</span><span style="color:#808080">Hover a state or transition for quick actions</span></div>`;
+
+    const zoomOpts = ['fit', 0.5, 0.75, 1, 1.25, 1.5];
+    tb.innerHTML = `
+        <div class="tb-left">${legend}</div>
+        <div class="tb-right">
+            ${cmp ? `<button class="btn btn-sm" data-act="exit-compare">Exit Compare</button><span class="tb-sep"></span>` : ''}
+            <button class="icon-btn" data-act="zoom-out" title="Zoom out">−</button>
+            <select class="tb-select" id="zoom-select">${zoomOpts.map(z => `<option value="${z}" ${String(state.zoom) === String(z) ? 'selected' : ''}>${z === 'fit' ? 'Fit' : Math.round(z * 100) + '%'}</option>`).join('')}${state.zoom !== 'fit' && !zoomOpts.includes(state.zoom) ? `<option selected>${Math.round(state.zoom * 100)}%</option>` : ''}</select>
+            <button class="icon-btn" data-act="zoom-in" title="Zoom in">+</button>
+            <span class="tb-sep"></span>
+            <b>View</b>
+            <select class="tb-select" id="orient-select"><option value="V" ${state.orient === 'V' ? 'selected' : ''}>Vertical</option><option value="H" ${state.orient === 'H' ? 'selected' : ''}>Horizontal</option></select>
+            <button class="icon-btn" title="Full screen">${ICON.expand}</button>
+            <button class="icon-btn" title="Export">${ICON.export}</button>
+        </div>`;
+
+    if (!D.filtered.length) {
+        panes.innerHTML = `<div class="empty"><div class="t">No records match the Graph Filters</div>Adjust or remove a filter to see the Process Graph.<br><br><button class="btn" data-act="clear-filters">Clear All Filters</button></div>`;
+        sum.innerHTML = '';
+        return;
+    }
+
+    if (!cmp) {
+        const gs = graphStats(D.visible);
+        const { svg, w, h } = buildSVG(gs, { highlight: state.highlight });
+        panes.innerHTML = `<div class="pane"><div class="pane-scroll" id="pane-main"></div></div>`;
+        placeSVG(document.getElementById('pane-main'), svg, w, h);
+        sum.innerHTML = '';
+        return;
+    }
+
+    const va = D.byNum[cmp.a], vb = D.byNum[cmp.b];
+    const ga = va ? graphStats(va.recs) : null, gb = vb ? graphStats(vb.recs) : null;
+    const sA = new Set(Object.keys(ga?.st || {})), sB = new Set(Object.keys(gb?.st || {}));
+    const eA = new Set(Object.keys(ga?.ed || {})), eB = new Set(Object.keys(gb?.ed || {}));
+    const only = (x, y) => new Set([...x].filter(k => !y.has(k)));
+    const delta = {};
+    if (ga && gb) Object.keys(gb.st).forEach(k => { if (ga.st[k]?.avg != null && gb.st[k].avg != null) delta[k] = gb.st[k].avg - ga.st[k].avg; });
+    const paneHead = (slot, v) => v
+        ? `<span class="slot ${slot}">${slot.toUpperCase()}</span><b>Variant ${rankOf(v.vnum)}</b><span class="meta">${v.count} records (${fmtPct(v.count / D.filtered.length)}) · Avg ${v.avg == null ? '–' : fmt1(v.avg) + ' days'} · ${v.path.length} steps</span>`
+        : `<span class="slot ${slot}">${slot.toUpperCase()}</span><span class="meta">Hover a variant bar and choose Set as ${slot.toUpperCase()}</span>`;
+    panes.innerHTML = `
+        <div class="pane"><div class="pane-head">${paneHead('a', va)}</div><div class="pane-scroll" id="pane-a"></div></div>
+        <div class="pane"><div class="pane-head">${paneHead('b', vb)}</div><div class="pane-scroll" id="pane-b"></div></div>`;
+    const A = ga ? buildSVG(ga, { unique: { states: only(sA, sB), edges: only(eA, eB), color: '#1453b8' }, highlight: state.highlight }) : null;
+    const B = gb ? buildSVG(gb, { unique: { states: only(sB, sA), edges: only(eB, eA), color: '#8a3ffc' }, delta, highlight: state.highlight }) : null;
+    // shared zoom so both panes are the same scale
+    const pa = document.getElementById('pane-a'), pb = document.getElementById('pane-b');
+    const L = computeLayout(state.orient);
+    const z = Math.min(effectiveZoom(pa, L.w, L.h), effectiveZoom(pb, L.w, L.h));
+    if (A) placeSVG(pa, A.svg, A.w, A.h, z, 'a');
+    if (B) placeSVG(pb, B.svg, B.w, B.h, z, 'b');
+
+    // summary table
+    if (va && vb) {
+        const stats = v => {
+            const done = v.recs.filter(r => r.completed).map(r => r.cycle);
+            return {
+                count: v.count, share: v.count / D.filtered.length,
+                avg: done.length ? avg(done) : null, med: quantile(done, .5),
+                late: done.length ? v.recs.filter(r => r.late === 'Yes').length / done.length : null,
+                steps: v.path.length,
+            };
+        };
+        const a = stats(va), b = stats(vb);
+        const row = (label, ka, fmtF, unitDiff, lowerIsBetter = true) => {
+            const x = a[ka], y = b[ka];
+            let diff = '–', cls = '';
+            if (x != null && y != null) {
+                const dv = y - x;
+                diff = (dv > 0 ? '+' : dv < 0 ? '−' : '') + unitDiff(Math.abs(dv));
+                if (Math.abs(dv) > 1e-9 && lowerIsBetter !== null) cls = (dv > 0) === lowerIsBetter ? 'diff-pos' : 'diff-neg';
+            }
+            return `<tr><td>${label}</td><td>${x == null ? '–' : fmtF(x)}</td><td>${y == null ? '–' : fmtF(y)}</td><td class="${cls}">${diff}</td></tr>`;
+        };
+        const pills = (set, color, bg, lbl) => set.size ? [...set].map(k => `<span class="pill" style="background:${bg};color:${color}">${esc(lbl(k))}</span>`).join('') : '<span style="color:#808080">None</span>';
+        const nameOf = k => S[k].name;
+        const dAvg = a.avg != null && b.avg != null ? b.avg - a.avg : null;
+        const nOnly = (x, y) => only(x, y).size;
+        const line = `<div class="cmp-line">
+            <button class="link" data-act="toggle-summary" style="font-weight:700">${state.summaryOpen ? '▾' : '▸'} Comparison</button>
+            <span><span class="k">Avg cycle time</span> <b style="color:var(--cmp-a)">${fmt1(a.avg)}</b> vs <b style="color:var(--cmp-b)">${fmt1(b.avg)}</b> days ${dAvg == null ? '' : `<span class="${dAvg > 0 ? 'diff-pos' : 'diff-neg'}">(${dAvg > 0 ? '+' : '−'}${fmt1(Math.abs(dAvg))})</span>`}</span>
+            <span><span class="k">Records</span> <b style="color:var(--cmp-a)">${a.count}</b> vs <b style="color:var(--cmp-b)">${b.count}</b></span>
+            <span><span class="k">Only in A</span> ${nOnly(sA, sB)} states, ${nOnly(eA, eB)} transitions</span>
+            <span><span class="k">Only in B</span> ${nOnly(sB, sA)} states, ${nOnly(eB, eA)} transitions</span>
+        </div>`;
+        sum.innerHTML = line + (!state.summaryOpen ? '' : `<div class="cmp-summary" style="border-top:none;padding-top:0">
+            <table class="cmp-table">
+                <tr><th>Comparison</th><th><span class="slot a" style="width:16px;height:16px">A</span></th><th><span class="slot b" style="width:16px;height:16px">B</span></th><th>B vs A</th></tr>
+                ${row('Records', 'count', v => v, v => v, null)}
+                ${row('Share of records', 'share', fmtPct, v => fmtPct(v).replace('%', ' pts'), null)}
+                ${row('Avg Cycle Time (Days)', 'avg', fmt1, fmt1)}
+                ${row('Median Cycle Time (Days)', 'med', fmt1, fmt1)}
+                ${row('Completed Late %', 'late', fmtPct, v => fmtPct(v).replace('%', ' pts'))}
+                ${row('Steps in path', 'steps', v => v, v => v)}
+            </table>
+            <div class="cmp-only">
+                <div class="row"><span class="slot a" style="width:16px;height:16px">A</span><div><b>Only in A</b><br>${pills(only(sA, sB), '#1453b8', '#e8f0fc', nameOf)}${pills(only(eA, eB), '#1453b8', '#e8f0fc', transLabel).replace('<span style="color:#808080">None</span>', '')}</div></div>
+                <div class="row"><span class="slot b" style="width:16px;height:16px">B</span><div><b>Only in B</b><br>${pills(only(sB, sA), '#8a3ffc', '#f3ecff', nameOf)}${pills(only(eB, eA), '#8a3ffc', '#f3ecff', transLabel).replace('<span style="color:#808080">None</span>', '')}</div></div>
+            </div>
+        </div>`);
+    } else sum.innerHTML = '';
+}
+
+function placeSVG(el, inner, w, h, zoom, paneKey) {
+    const z = zoom ?? effectiveZoom(el, w, h);
+    el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w * z}" height="${h * z}" data-pane="${paneKey || 'main'}">${inner}</svg>`;
+    el.dataset.zoom = z;
+}
+
+// =====================================================================
+//  HOVERCARD (state / transition quick actions)
+// =====================================================================
+function showHover(kind, id, evt, paneKey) {
+    const area = document.getElementById('graph-area');
+    const ar = area.getBoundingClientRect();
+    const recs = paneKey === 'a' ? D.byNum[state.compare.a].recs : paneKey === 'b' ? D.byNum[state.compare.b].recs : D.visible;
+    const matchV = v => kind === 'state' ? v.path.includes(id) : v.transitions.includes(id);
+    const withV = D.variants.filter(matchV), withoutV = D.variants.filter(v => !matchV(v));
+    const title = kind === 'state' ? S[id].name : transLabel(id);
+    let stats;
+    if (kind === 'state') {
+        const durs = recs.filter(r => r.dur[id] != null).map(r => r.dur[id]);
+        const cnt = recs.filter(r => r.path.includes(id)).length;
+        stats = [['Records', cnt], ['Avg (Days)', fmt1(durs.length ? avg(durs) : null)], ['Median', fmt1(quantile(durs, .5))], ['Min', fmt1(durs.length ? Math.min(...durs) : null)], ['Max', fmt1(durs.length ? Math.max(...durs) : null)], ['Max Entries', Math.max(0, ...recs.map(r => r.path.filter(x => x === id).length))]];
+    } else {
+        const cnt = recs.reduce((s, r) => s + r.transitions.filter(t => t === id).length, 0);
+        const recCnt = recs.filter(r => r.transitions.includes(id)).length;
+        stats = [['Transitions', cnt], ['Records', recCnt], ['Variants', withV.length]];
+    }
+    const recLabel = withV.reduce((s, v) => s + v.count, 0);
+    const html = `
+        <div class="hc-head"><span>${esc(title)}</span><button class="icon-btn" data-act="close-hover" style="width:22px;height:22px">${ICON.x}</button></div>
+        <div class="hc-stats">${stats.map(([l, v]) => `<div><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>
+        <div class="hc-sec">Variants</div>
+        <div class="hc-action" data-act="hc-select-with">${ICON.path}<span>Select variants with this ${kind === 'state' ? 'state' : 'transition'}</span><span class="sub">${withV.length} · ${recLabel} rec</span></div>
+        <div class="hc-action" data-act="hc-select-without">${ICON.path}<span>Select variants without it</span><span class="sub">${withoutV.length}</span></div>
+        <div class="hc-foot"><button class="btn btn-sm" data-act="hc-records">${ICON.records}View Records</button></div>`;
+    closeHover();
+    const hc = document.createElement('div');
+    hc.className = 'hovercard'; hc.id = 'hovercard'; hc.innerHTML = html;
+    area.appendChild(hc);
+    let x = evt.clientX - ar.left + 12, y = evt.clientY - ar.top + 12;
+    x = Math.min(x, ar.width - 300); y = Math.min(y, ar.height - hc.offsetHeight - 8);
+    hc.style.left = Math.max(8, x) + 'px'; hc.style.top = Math.max(8, y) + 'px';
+    hc.addEventListener('mouseenter', () => clearTimeout(gHide));
+    hc.addEventListener('mouseleave', () => scheduleCloseHover());
+    state.hover = { kind, id, key: kind + ':' + id, paneKey };
+}
+function closeHover() { clearTimeout(gHide); clearTimeout(gTimer); document.getElementById('hovercard')?.remove(); state.hover = null; }
+// Hover intent for graph states / transitions (same pattern as the product today)
+let gTimer = null, gHide = null;
+function scheduleCloseHover() { clearTimeout(gHide); gHide = setTimeout(closeHover, 250); }
+document.addEventListener('mouseover', e => {
+    const el = e.target.closest?.('[data-node],[data-edge]');
+    if (!el) return;
+    const kind = el.dataset.node ? 'state' : 'trans', id = el.dataset.node || el.dataset.edge;
+    clearTimeout(gHide);
+    if (state.hover?.key === kind + ':' + id) return;
+    clearTimeout(gTimer);
+    const pt = { clientX: e.clientX, clientY: e.clientY }, paneKey = el.closest('svg')?.dataset.pane;
+    gTimer = setTimeout(() => { if (el.isConnected) showHover(kind, id, pt, paneKey); }, 300);
+});
+document.addEventListener('mouseout', e => {
+    const el = e.target.closest?.('[data-node],[data-edge]');
+    if (el && !el.contains(e.relatedTarget)) { clearTimeout(gTimer); if (!e.relatedTarget?.closest?.('#hovercard')) scheduleCloseHover(); }
+});
+
+function quickSelect(kind, id, mode) {
+    const matchV = v => kind === 'state' ? v.path.includes(id) : v.transitions.includes(id);
+    const vs = D.variants.filter(v => mode === 'with' ? matchV(v) : !matchV(v));
+    state.compare = null;
+    state.comparePick = null;
+    state.selected = new Set(vs.map(v => v.vnum));
+    state.highlight = mode === 'with' ? { kind, id, mode, n: vs.length } : { kind, id, mode, n: vs.length, noDraw: true };
+    if (!vs.length) state.selected = new Set();
+    closeHover();
+    renderAll();
+}
+
+// =====================================================================
+//  VARIANTS PANEL
+// =====================================================================
+function renderVariantsPanel() {
+    const el = document.getElementById('vpanel');
+    if (el.classList.contains('collapsed')) { el.innerHTML = `<button class="collapse-btn" onclick="togglePanel('vpanel')" title="Expand">«</button>`; return; }
+    const cmp = state.compare;
+    const total = D.filtered.length;
+    const maxShare = Math.max(0.01, ...D.variants.map(v => v.count / total));
+    const axisMax = Math.min(1, Math.ceil(maxShare * 4) / 4);
+    const hlMatch = v => !state.highlight ? false : state.highlight.kind === 'state' ? v.path.includes(state.highlight.id) : v.transitions.includes(state.highlight.id);
+
+    const rows = D.top.map(v => {
+        const on = state.selected.size === 0 || state.selected.has(v.vnum);
+        const isA = cmp?.a === v.vnum || state.comparePick === v.vnum, isB = cmp?.b === v.vnum;
+        const w = (v.count / total) / axisMax * 100;
+        const fill = cmp || state.comparePick != null
+            ? (isA ? 'background:var(--cmp-a)' : isB ? 'background:var(--cmp-b)' : 'background:#9a9a9a')
+            : '';
+        const badge = isA ? '<span class="slot a vbadge">A</span>' : isB ? '<span class="slot b vbadge">B</span>' : '';
+        return `<div class="vrow ${state.highlight && hlMatch(v) && state.highlight.mode === 'with' ? 'match' : ''}" data-v="${v.vnum}">
+            <div class="vn">${badge}${rankOf(v.vnum)}</div>
+            <div class="track"><div class="fill ${!cmp && state.comparePick == null && !on ? 'off' : ''}" style="width:${w}%;${fill}"></div></div>
+            <div class="vv ${v.avg == null ? 'muted' : ''}">${v.avg == null ? '-' : fmt1(v.avg) + ' Days'}</div>
+        </div>`;
+    }).join('') + othersRow(total, axisMax, hlMatch);
+
+    const ticks = [];
+    for (let t = 0; t <= axisMax + 1e-9; t += 0.25) ticks.push(`<span style="left:${t / axisMax * 100}%">${Math.round(t * 100)}%</span>`);
+
+    let banner = '';
+    const h = state.highlight;
+    if (state.comparePick != null) {
+        banner = `<div class="banner"><span class="slot a" style="width:16px;height:16px">A</span><span>Click another bar to compare it with <b>Variant ${rankOf(state.comparePick)}</b>.</span><span class="x" data-act="cancel-pick" title="Cancel">${ICON.x}</span></div>`;
+    } else if (h && !cmp) {
+        const what = h.kind === 'state' ? S[h.id].name : transLabel(h.id);
+        banner = `<div class="banner"><span>Selected <b>${h.n}</b> variant${h.n === 1 ? '' : 's'} ${h.mode === 'with' ? 'that include' : 'that do not include'} <b>${esc(what)}</b>.</span><span class="x" data-act="clear-highlight" title="Clear">${ICON.x}</span></div>`;
+    }
+    let slots = '';
+    if (cmp) {
+        const slotLine = k => {
+            const v = D.byNum[cmp[k]];
+            return `<div class="sr"><span class="slot ${k}">${k.toUpperCase()}</span>${v ? `<b>Variant ${rankOf(v.vnum)}</b><span class="hint">${v.count} records · ${v.avg == null ? 'not completed' : fmt1(v.avg) + ' days'}</span>` : '<span class="hint">Not set</span>'}</div>`;
+        };
+        slots = `<div class="cmp-slots">${slotLine('a')}${slotLine('b')}<div class="sr" style="justify-content:space-between"><span class="hint">Click a bar to replace B.</span><span style="display:flex;gap:12px"><button class="link" data-act="swap">${ICON.swap} Swap</button><button class="link" data-act="exit-compare">Exit Compare</button></span></div></div>`;
+    }
+
+    el.innerHTML = `
+        <div class="vp-head">
+            <div class="vp-title">Variants By Frequency <button class="icon-btn" title="Expand">${ICON.expand}</button></div>
+            <div class="vp-sub">${cmp ? 'Comparing two variants side by side.' : 'Select a bar to update the process graph. Shift-click to select multiple.'}</div>
+            ${cmp ? '' : `<div class="vp-actions"><button class="link" data-act="select-all">Select All</button></div>`}
+        </div>
+        ${banner}${slots}
+        <div class="vp-list" id="vp-list">${rows || '<div class="empty">No variants</div>'}</div>
+        <div class="vp-axis"><div></div><div class="ticks">${ticks.join('')}</div><div></div></div>
+        <div class="vp-axis-label" style="padding-bottom:6px">Percentage of Records</div>
+        ${othersInfo().state === 'partial' ? `<div class="vp-legend"><span><i style="background:var(--veeva-blue)"></i>Selected</span><span><i class="fill part" style="background:repeating-linear-gradient(135deg,#8fb0e3 0 3px,#c8d8f2 3px 6px)"></i>Not selected (Others)</span></div>` : ''}
+        <div style="height:24px"></div>
+        <button class="collapse-btn" onclick="togglePanel('vpanel')" title="Collapse">»</button>`;
+}
+
+// ---------- "Others" bucket ----------
+function othersInfo() {
+    const m = D.others || [];
+    const recs = m.reduce((s, v) => s + v.count, 0);
+    const all = state.selected.size === 0;
+    const sel = m.filter(v => all || state.selected.has(v.vnum));
+    const selRecs = sel.reduce((s, v) => s + v.count, 0);
+    const done = m.flatMap(v => v.recs.filter(r => r.completed).map(r => r.cycle));
+    return {
+        members: m, recs, selCount: sel.length, selRecs,
+        avg: done.length ? avg(done) : null,
+        state: !m.length ? 'empty' : sel.length === m.length ? 'all' : sel.length === 0 ? 'none' : 'partial',
+    };
+}
+function othersRow(total, axisMax, hlMatch) {
+    const o = othersInfo();
+    if (o.state === 'empty') return '';
+    const cmpMode = state.compare || state.comparePick != null;
+    const w = (o.recs / total) / axisMax * 100;
+    const selW = (o.selRecs / total) / axisMax * 100;
+    let fills;
+    if (cmpMode) fills = `<div class="fill" style="width:${w}%;background:#9a9a9a"></div>`;
+    else if (o.state === 'partial') fills = `<div class="fill part" style="width:${w}%"></div><div class="fill" style="width:${selW}%"></div>`;
+    else fills = `<div class="fill ${o.state === 'none' ? 'off' : ''}" style="width:${w}%"></div>`;
+    const anyMatch = state.highlight?.mode === 'with' && o.members.some(hlMatch);
+    return `<div class="vrow others ${anyMatch ? 'match' : ''}" data-v="others" title="">
+        <div class="vn">${o.state === 'partial' && !cmpMode ? '<span class="partial"></span>' : ''}Others</div>
+        <div class="track">${fills}</div>
+        <div class="vv ${o.avg == null ? 'muted' : ''}">${o.avg == null ? '-' : fmt1(o.avg) + ' Days'}</div>
+    </div>`;
+}
+function othersCardHTML() {
+    const o = othersInfo();
+    const all = state.selected.size === 0;
+    const cmpMode = state.compare || state.comparePick != null;
+    const list = o.members.map(v => {
+        const on = all || state.selected.has(v.vnum);
+        return `<div class="oc-row" data-act="${cmpMode ? '' : 'oc-toggle'}" data-v="${v.vnum}"><input type="checkbox" ${on ? 'checked' : ''} ${cmpMode ? 'disabled' : ''} tabindex="-1" style="pointer-events:none"><span>Variant ${rankOf(v.vnum)}</span><span class="m">${v.count} rec · ${v.avg == null ? '–' : fmt1(v.avg) + ' d'}</span></div>`;
+    }).join('');
+    const selLabel = o.state === 'all' ? `All ${o.members.length}` : `${o.selCount} of ${o.members.length}`;
+    return `
+        <div class="hc-head"><span>Others</span><span style="font-weight:400;font-size:12px;color:#555">Variants past the top ${MAX_BARS}</span></div>
+        <div class="hc-stats" style="grid-template-columns:1fr 1fr">
+            <div><div class="l">Records</div><div class="v">${fmtPct(o.recs / D.filtered.length)} <span style="font-weight:400;font-size:12px;color:#555">(${o.recs})</span></div></div>
+            <div><div class="l">Avg Cycle Time</div><div class="v">${o.avg == null ? '–' : fmt1(o.avg) + ' Days'}</div></div>
+            <div><div class="l">Variants</div><div class="v">${o.members.length}</div></div>
+            <div><div class="l">Selected</div><div class="v">${selLabel}${o.state === 'partial' ? ` <span style="font-weight:400;font-size:12px;color:#555">(${o.selRecs} rec)</span>` : ''}</div></div>
+        </div>
+        <div class="hc-sec">${cmpMode ? 'Hover a single variant bar to compare' : 'Select individual variants'}</div>
+        <div class="oc-list">${list}</div>
+        ${cmpMode ? '' : `<div style="padding:4px 0">
+            <div class="hc-action" data-act="oc-only">${ICON.path}<span>Select only Others</span><span class="sub">${o.members.length} variants</span></div>
+        </div>`}`;
+}
+function setVariantSelected(n, on) {
+    if (state.selected.size === 0) state.selected = new Set(D.variants.map(v => v.vnum));
+    on ? state.selected.add(n) : state.selected.delete(n);
+    if (state.selected.size === D.variants.length) state.selected = new Set();
+    state.highlight = null;
+}
+
+// ---------- Variant hovercard ----------
+let vcardTimer = null, vcardHide = null;
+function showVariantCard(vnum, rowEl) {
+    if (!rowEl.isConnected) return;
+    if (vnum === 'others') {
+        hideVariantCard();
+        const card = document.createElement('div');
+        card.className = 'hovercard vcard'; card.id = 'vcard';
+        card.innerHTML = othersCardHTML();
+        document.body.appendChild(card);
+        positionVariantCard(card, rowEl, 'others');
+        return;
+    }
+    const v = D.byNum[vnum]; if (!v) return;
+    hideVariantCard();
+    // longest average time in state for this variant
+    const per = {};
+    v.recs.forEach(r => Object.entries(r.dur).forEach(([k, d]) => (per[k] = per[k] || []).push(d)));
+    let longest = null;
+    Object.entries(per).forEach(([k, a]) => { const m = avg(a); if (!longest || m > longest.d) longest = { k, d: m }; });
+    const uniq = new Set(v.path).size;
+    const cmp = state.compare;
+    let actions;
+    if (cmp) {
+        actions = (cmp.a === vnum || cmp.b === vnum)
+            ? `<div class="hc-action" data-act="exit-compare">${ICON.compare}<span>Exit Compare</span></div>`
+            : `<div class="hc-action" data-act="vc-set" data-slot="a" data-v="${vnum}"><span class="slot a" style="width:16px;height:16px">A</span><span>Set as A</span><span class="sub">replaces Variant ${rankOf(cmp.a)}</span></div>
+               <div class="hc-action" data-act="vc-set" data-slot="b" data-v="${vnum}"><span class="slot b" style="width:16px;height:16px">B</span><span>Set as B</span><span class="sub">replaces Variant ${rankOf(cmp.b)}</span></div>`;
+    } else if (state.comparePick != null && state.comparePick !== vnum) {
+        actions = `<div class="hc-action" data-act="vc-compare-with" data-v="${vnum}">${ICON.compare}<span>Compare with Variant ${rankOf(state.comparePick)}</span></div>`;
+    } else {
+        const sel = [...state.selected].filter(n => n !== vnum);
+        actions = sel.length === 1
+            ? `<div class="hc-action" data-act="vc-compare-with" data-v="${vnum}" data-other="${sel[0]}">${ICON.compare}<span>Compare with Variant ${rankOf(sel[0])}</span><span class="sub">selected</span></div>
+               <div class="hc-action" data-act="vc-compare" data-v="${vnum}">${ICON.compare}<span>Compare with another variant…</span></div>`
+            : `<div class="hc-action" data-act="vc-compare" data-v="${vnum}">${ICON.compare}<span>Compare with another variant…</span></div>`;
+    }
+    const steps = v.path.map((sid, i) => (i ? '<span style="color:#999">→</span>' : '') + `<span class="st">${esc(S[sid].name)}</span>`).join('');
+    const card = document.createElement('div');
+    card.className = 'hovercard vcard'; card.id = 'vcard';
+    card.innerHTML = `
+        <div class="hc-head"><span>Variant ${rankOf(v.vnum)}</span></div>
+        <div class="hc-stats" style="grid-template-columns:1fr 1fr">
+            <div><div class="l">Records</div><div class="v">${fmtPct(v.count / D.filtered.length)} <span style="font-weight:400;font-size:12px;color:#555">(${v.count})</span></div></div>
+            <div><div class="l">Avg Cycle Time</div><div class="v">${v.avg == null ? '–' : fmt1(v.avg) + ' Days'}</div></div>
+            <div><div class="l">Number of States</div><div class="v">${uniq}${uniq < v.path.length ? ` <span style="font-weight:400;font-size:12px;color:#555">(${v.path.length} steps)</span>` : ''}</div></div>
+            <div><div class="l">Longest State</div><div class="v" style="font-size:13px">${longest ? `${esc(S[longest.k].name)} <span style="font-weight:400;color:#555">· ${fmt1(longest.d)} Days</span>` : '–'}</div></div>
+        </div>
+        <div class="vpath">${steps}</div>
+        <div style="padding:4px 0">${actions}</div>`;
+    document.body.appendChild(card);
+    positionVariantCard(card, rowEl, vnum);
+}
+function positionVariantCard(card, rowEl, key) {
+    const rr = rowEl.getBoundingClientRect();
+    card.style.left = Math.max(8, rr.left - card.offsetWidth - 8) + 'px';
+    card.style.top = Math.max(8, Math.min(rr.top - 20, window.innerHeight - card.offsetHeight - 8)) + 'px';
+    card.dataset.v = key;
+    card.addEventListener('mouseenter', () => clearTimeout(vcardHide));
+    card.addEventListener('mouseleave', () => scheduleHideVariantCard());
+}
+function hideVariantCard() { clearTimeout(vcardHide); clearTimeout(vcardTimer); document.getElementById('vcard')?.remove(); }
+function scheduleHideVariantCard() { clearTimeout(vcardHide); vcardHide = setTimeout(hideVariantCard, 200); }
+
+// =====================================================================
+//  RECORDS TAB
+// =====================================================================
+function buildDrillFilters(h) {
+    const out = [];
+    state.filterConfig.forEach((k, i) => {
+        const vals = [...state.filterValues[i]];
+        if (!k || !vals.length) return;
+        out.push({ field: FIELD[k].label, op: vals.length === 1 ? 'equals' : 'in', value: vals.join(', '), test: r => vals.includes(FIELD[k].get(r)) });
+    });
+    // The step is encoded by the variant filter: the variants on screen that pass through this state / transition
+    const onScreen = h.paneKey === 'a' || h.paneKey === 'b' ? [state.compare[h.paneKey]]
+        : state.selected.size ? [...state.selected] : D.variants.map(v => v.vnum);
+    const variants = onScreen.filter(n => { const v = D.byNum[n]; return v && (h.kind === 'state' ? v.path.includes(h.id) : v.transitions.includes(h.id)); });
+    {
+        const vset = new Set(variants);
+        const ranks = variants.map(rankOf).sort((a, b) => a - b);
+        out.push({ field: 'Variant', op: ranks.length === 1 ? 'equals' : 'in', value: ranks.length > 8 ? ranks.slice(0, 8).join(', ') + ` +${ranks.length - 8} more` : ranks.join(', '), test: r => vset.has(r.vnum) });
+    }
+    return out;
+}
+
+function renderRecords() {
+    const el = document.getElementById('tab-records');
+    // Independent of the graph: only its own list filters apply
+    const lf = state.listFilters;
+    const recs = RECORDS.filter(r => lf.every(f => f.test(r)));
+    const cols = [['ID', r => r.id], ['Name', r => `<a href="#">${esc(r.name)}</a>`], ['Variant', r => rankOf(r.vnum)], ['Current State', r => r.status], ['Cycle Time (Days)', r => fmt1(r.cycle)], ['Submission Type', r => r.type], ['Region', r => r.region], ['Health Authority', r => r.ha], ['Priority', r => r.priority], ['Created Date', r => fmtDate(r.created)]];
+    const filtersHTML = lf.length ? `
+        <div class="list-filters">
+            <div class="lf-head">
+                <button class="lf-toggle" data-act="toggle-list-filters"><span class="lf-caret ${state.listFiltersOpen ? 'open' : ''}"></span>List Filters (${lf.length})</button>
+                <button class="link" data-act="clear-list-filters">Clear All Filters</button>
+            </div>
+            ${state.listFiltersOpen ? lf.map((f, i) => `<div class="lf-row"><b>${esc(f.field)} ${f.op}:</b> <span>${esc(f.value)}</span><button class="lf-x" data-act="remove-list-filter" data-i="${i}" title="Remove filter">${ICON.xCircle}</button></div>`).join('') : ''}
+        </div>` : '';
+    el.innerHTML = `
+        ${filtersHTML}
+        <div class="rec-bar"><span><b>${recs.length}</b> records</span><span style="color:#808080">1 - ${Math.min(50, recs.length)} of ${recs.length}</span></div>
+        <div class="rec-wrap"><table class="grid"><thead><tr>${cols.map(c => `<th>${c[0]}</th>`).join('')}</tr></thead>
+        <tbody>${recs.slice(0, 50).map(r => `<tr>${cols.map(c => `<td>${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+// =====================================================================
+//  RENDER + EVENTS
+// =====================================================================
+function renderAll() {
+    derive();
+    document.querySelectorAll('.section-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === state.tab));
+    ['overview', 'graph', 'records'].forEach(t => document.getElementById('tab-' + t).style.display = state.tab === t ? '' : 'none');
+    renderFilterBar();
+    if (state.tab === 'graph') { renderVariantsPanel(); renderGraphArea(); }
+    if (state.tab === 'records') renderRecords();
+}
+
+function togglePanel(id) {
+    document.getElementById(id).classList.toggle('collapsed');
+    renderAll();
+}
+
+function enterCompare(a, b) {
+    const pool = D.variants.map(v => v.vnum);
+    const sel = [...state.selected].sort((x, y) => D.byNum[y].count - D.byNum[x].count);
+    a = a ?? sel[0] ?? pool[0];
+    b = b ?? sel.find(n => n !== a) ?? pool.find(n => n !== a);
+    state.compare = { a, b };
+    state.comparePick = null;
+    state.highlight = null;
+    closeHover();
+}
+
+document.getElementById('section-tabs').addEventListener('click', e => {
+    const t = e.target.closest('.section-tab'); if (!t) return;
+    state.tab = t.dataset.tab; state.openFilter = null; closeHover();
+    renderAll();
+});
+
+document.addEventListener('click', e => {
+    const t = e.target;
+    // filter bar
+    // filter dropdowns
+    const trig = t.closest('[data-gf]');
+    if (trig) { const i = +trig.dataset.gf; state.openFilter = state.openFilter === i ? null : i; closeHover(); renderFilterBar(); return; }
+    if (state.openFilter != null && !t.closest('.gf-menu')) { state.openFilter = null; renderFilterBar(); }
+
+    const act = t.closest('[data-act]')?.dataset.act;
+    if (act) {
+        const h = state.hover;
+        switch (act) {
+            case 'clear-filters': state.filterValues = state.filterValues.map(() => []); state.openFilter = null; break;
+            case 'gf-clear': state.filterValues[+t.closest('[data-act]').dataset.i] = []; break;
+            case 'open-config': state.configOpen = true; state.configDraft = [...state.filterConfig]; state.openFilter = null; renderConfigDialog(); return;
+            case 'cfg-cancel': state.configOpen = false; renderConfigDialog(); return;
+            case 'cfg-save':
+                state.filterConfig.forEach((k, i) => { if (state.configDraft[i] !== k) state.filterValues[i] = []; });
+                state.filterConfig = [...state.configDraft];
+                state.configOpen = false; renderConfigDialog(); break;
+            case 'select-all': state.selected = new Set(); state.highlight = null; break;
+            case 'clear-highlight': state.selected = new Set(); state.highlight = null; break;
+            case 'vc-compare': state.comparePick = +t.closest('[data-act]').dataset.v; state.compare = null; hideVariantCard(); break;
+            case 'vc-compare-with': {
+                const el = t.closest('[data-act]'), n = +el.dataset.v;
+                const other = el.dataset.other ? +el.dataset.other : state.comparePick;
+                enterCompare(other, n); hideVariantCard(); break;
+            }
+            case 'vc-set': {
+                const el = t.closest('[data-act]'), k = el.dataset.slot, n = +el.dataset.v;
+                state.compare[k] = n; hideVariantCard(); break;
+            }
+            case 'cancel-pick': state.comparePick = null; break;
+            case 'oc-toggle': {
+                const n = +t.closest('[data-act]').dataset.v;
+                setVariantSelected(n, !(state.selected.size === 0 || state.selected.has(n)));
+                renderAll();
+                const card = document.getElementById('vcard');
+                if (card) card.innerHTML = othersCardHTML();
+                return;
+            }
+            case 'oc-only': state.selected = new Set(D.others.map(v => v.vnum)); state.highlight = null; hideVariantCard(); break;
+            case 'exit-compare': state.compare = null; state.comparePick = null; hideVariantCard(); break;
+            case 'toggle-summary': state.summaryOpen = !state.summaryOpen; break;
+            case 'swap': state.compare = { a: state.compare.b, b: state.compare.a }; break;
+            case 'zoom-in': case 'zoom-out': {
+                const cur = +(document.querySelector('.pane-scroll')?.dataset.zoom || 1);
+                state.zoom = Math.max(0.3, Math.min(2, Math.round((cur + (act === 'zoom-in' ? 0.1 : -0.1)) * 100) / 100));
+                break;
+            }
+            case 'close-hover': closeHover(); return;
+            case 'hc-select-with': quickSelect(h.kind, h.id, 'with'); return;
+            case 'hc-select-without': quickSelect(h.kind, h.id, 'without'); return;
+            case 'hc-records':
+                // Shortcut: turn the graph's current scope into ordinary Records-tab list filters so the list
+                // shows exactly the records behind this step. After this the two are independent.
+                state.listFilters = buildDrillFilters(h);
+                state.listFiltersOpen = true;
+                state.tab = 'records'; closeHover(); break;
+            case 'clear-list-filters': state.listFilters = []; break;
+            case 'remove-list-filter': state.listFilters.splice(+t.closest('[data-act]').dataset.i, 1); break;
+            case 'toggle-list-filters': state.listFiltersOpen = !state.listFiltersOpen; break;
+            default: return;
+        }
+        renderAll();
+        return;
+    }
+
+    // variant bar click: plain click replaces the selection, shift-click toggles
+    const vr = t.closest('.vrow');
+    if (vr && vr.dataset.v === 'others') {
+        // Others is an aggregate: it can be selected but not compared
+        if (!state.compare && state.comparePick == null) {
+            const ids = D.others.map(v => v.vnum), o = othersInfo();
+            if (e.shiftKey) {
+                const turnOn = o.state !== 'all';
+                ids.forEach(n => setVariantSelected(n, turnOn));
+            } else {
+                state.selected = (o.state === 'all' && state.selected.size === ids.length) ? new Set() : new Set(ids);
+                state.highlight = null;
+            }
+        }
+        hideVariantCard();
+        renderAll(); return;
+    }
+    if (vr) {
+        const n = +vr.dataset.v;
+        if (state.comparePick != null) {
+            if (n !== state.comparePick) enterCompare(state.comparePick, n);
+        } else if (state.compare) {
+            if (state.compare.a !== n) state.compare.b = n;
+        } else if (e.shiftKey) {
+            if (state.selected.has(n)) state.selected.delete(n); else state.selected.add(n);
+            state.highlight = null;
+        } else {
+            state.selected = state.selected.size === 1 && state.selected.has(n) ? new Set() : new Set([n]);
+            state.highlight = null;
+        }
+        hideVariantCard();
+        renderAll(); return;
+    }
+    if (!t.closest('#hovercard') && !t.closest('[data-node],[data-edge]')) closeHover();
+});
+
+document.addEventListener('change', e => {
+    if (e.target.dataset.fv != null) {
+        const i = +e.target.dataset.fv, v = e.target.value;
+        state.filterValues[i] = e.target.checked ? [...state.filterValues[i], v] : state.filterValues[i].filter(x => x !== v);
+        // keep option order stable
+        state.filterValues[i] = FIELD[state.filterConfig[i]].options.filter(o => state.filterValues[i].includes(o));
+        renderAll();
+        return;
+    }
+    if (e.target.dataset.cfg != null) { state.configDraft[+e.target.dataset.cfg] = e.target.value || null; renderConfigDialog(); return; }
+    if (e.target.id === 'zoom-select') { const v = e.target.value; state.zoom = v === 'fit' ? 'fit' : +v; renderAll(); }
+    if (e.target.id === 'orient-select') { state.orient = e.target.value; state.zoom = 'fit'; renderAll(); }
+});
+
+document.addEventListener('mouseover', e => {
+    const vr = e.target.closest?.('.vrow');
+    if (vr) {
+        clearTimeout(vcardHide);
+        const n = vr.dataset.v === 'others' ? 'others' : +vr.dataset.v;
+        if (document.getElementById('vcard')?.dataset.v == n) return;
+        clearTimeout(vcardTimer);
+        vcardTimer = setTimeout(() => showVariantCard(n, vr), 250);
+    }
+});
+document.addEventListener('mouseout', e => {
+    const vr = e.target.closest?.('.vrow');
+    if (vr && !vr.contains(e.relatedTarget)) { clearTimeout(vcardTimer); scheduleHideVariantCard(); }
+});
+// prevent shift-click from selecting text in the panel
+document.addEventListener('mousedown', e => { if (e.shiftKey && e.target.closest('.vrow')) e.preventDefault(); });
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeHover(); hideVariantCard(); if (state.comparePick != null) { state.comparePick = null; renderAll(); } if (state.openFilter != null) { state.openFilter = null; renderFilterBar(); } if (state.configOpen) { state.configOpen = false; renderConfigDialog(); } }
+});
+let resizeT; window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(renderAll, 120); });
+
+state.tab = 'graph';
+renderMetrics();
+renderAll();
+</script>
+</body>
+</html>
