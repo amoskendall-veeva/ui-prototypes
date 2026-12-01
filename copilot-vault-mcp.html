@@ -20,6 +20,7 @@ button{font:inherit;cursor:pointer}
 a{color:var(--brand)}
 
 /* ---------- Prototype bar ---------- */
+body.noproto #proto{display:none}
 #proto{background:var(--proto);color:#e5e7eb;padding:8px 14px;display:flex;flex-direction:column;gap:6px;flex:none}
 #proto .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #proto .tag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#9ca3af;font-weight:600}
@@ -101,6 +102,10 @@ kbd{background:#374151;border-radius:3px;padding:0 4px;font-size:11px;color:#e5e
 .bubble p{margin:0 0 8px}.bubble p:last-child{margin-bottom:0}
 .bubble ul,.bubble ol{margin:4px 0 8px;padding-left:22px}
 .bubble li{margin:2px 0}
+.bubble .cite{font-size:10px;font-weight:600;color:var(--brand);background:#e8ebfa;border-radius:3px;padding:0 4px;margin-left:2px}
+.bubble .refs{border-top:1px solid #e0e0e0;margin-top:10px;padding-top:8px;font-size:12px;color:#424242;display:grid;gap:4px}
+.bubble .refs .rh{font-weight:600}
+.bubble .refs .rn{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:3px;background:#e8ebfa;color:var(--brand);font-size:10px;font-weight:600;margin-right:6px}
 .bubble table.md{border-collapse:collapse;margin:6px 0;font-size:13px;width:100%;background:#fff}
 .bubble table.md th,.bubble table.md td{border:1px solid #d6d6d6;padding:5px 8px;text-align:left;vertical-align:top}
 .bubble table.md th{background:#fafafa}
@@ -267,6 +272,8 @@ details.used .work{margin:6px 0 2px 14px}
       <option value="quality">1 · Quality morning brief (QMS, hero)</option>
       <option value="sop">2 · What changed in this SOP? (QMS)</option>
       <option value="rim">3 · Submission readiness check-in (RIM)</option>
+      <option value="help">4 · What do I do right now? (Help Agent)</option>
+      <option value="mlr">5 · Monday MLR prep (PromoMats)</option>
     </select>
     <div class="steps" id="steps"></div>
     <div class="spacer"></div>
@@ -372,7 +379,7 @@ function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add(
 function waitAction(label, def){
   const r = RUN;
   return new Promise((res) => {
-    pending = { label, fire: (v) => { if (r !== RUN || !pending) return; pending = null; renderBar(); res(v === undefined ? def : v); } };
+    pending = { label, def, fire: (v) => { if (r !== RUN || !pending) return; pending = null; renderBar(); res(v === undefined ? def : v); } };
     renderBar();
     if (FF && S.beat < FF) setTimeout(() => pending && pending.fire(), 0);
   });
@@ -919,7 +926,225 @@ const SC_RIM = {
   }
 };
 
-const SCENARIOS = { quality: SC_QUALITY, sop: SC_SOP, rim: SC_RIM };
+/* ============================================================
+   Scenario 4 · What do I do right now? (Help Agent)
+   ============================================================ */
+const EXC_STEPS = [
+  ['Keep the door closed and don’t move product.', 'Confirm the reading on the unit display against the monitoring system.'],
+  ['Put the unit on QA hold.', 'Hang a red QA Hold tag on the door; nothing goes in or out until QA releases it.'],
+  ['Call QA on-call and Facilities within 15 minutes.', 'Record the alarm time and the highest temperature reached.'],
+];
+const SOP_LINK = lnk('SOP-0117 Cold Storage Temperature Excursion Response', "toast('Opens SOP-0117 v4.0 in Vault')");
+const cite = n => `<sup class="cite">${n}</sup>`;
+
+const SC_HELP = {
+  id: 'help',
+  agentName: 'Vault Quality',
+  vaultName: 'Quality Vault', vaultHost: 'qms-demo.veevavault.com',
+  idp: 'Okta', idpHost: 'verteva.okta.com',
+  firstTool: 'help_agent__sys-ask__sys',
+  clock0: 6*60 + 42,
+  agentDesc: 'Ask about your company’s procedures, or how to do something in <b>Quality Vault</b> (qms-demo.veevavault.com). Answers come from the procedure collections you can access in Vault and from Vault Help.',
+  starters: [['Procedures', 'What’s our procedure when a cold storage unit has a temperature excursion?'], ['Using Vault', 'How do I log a deviation in Vault?'], ['My training', 'Which SOPs do I need to read this month?']],
+  users: { maria: { name: 'Maria Santos', initials: 'MS', color: '#2e7d5b', vaultUser: 'maria.santos@verteva-qms.com' } },
+  side: [
+    { group: 'Chats', items: [
+      { id: 'agent', name: 'Vault Quality', icon: 'V', color: '#5b5fc7' },
+      { id: 'facil', name: 'Facilities On-call', icon: 'FO', color: '#a4373a' },
+    ]},
+    { group: 'Teams and channels', items: [
+      { id: 'mfg', name: 'Boston Manufacturing', icon: 'BM', color: '#0f6cbd' },
+      { id: 'line2', name: 'Line 2 Shift', title: 'Boston Manufacturing › Line 2 Shift', sub: true, channel: true },
+      { id: 'gen', name: 'General', sub: true, channel: true },
+    ]},
+  ],
+  beats: [
+    { t: 'Connect (OAuth)', note: 'Setup line: <b>Maria is a manufacturing supervisor. A cold storage alarm just went off, and she’s in Teams, not Vault.</b> Her first question hits the Vault MCP’s 401 challenge and she signs in with her own Vault account.' },
+    { t: 'Procedure', note: 'The <b>Help Agent</b> answers from the cold storage SOP, citing the source and linking to it. Say: “That answer comes from their approved SOP, not the internet. She can only search the procedure collections she’s been given access to.”' },
+    { t: 'How-to', note: 'The Help Agent sees this is a how-to question and answers from <b>Vault Help</b>. Say: “Same question box. It knew this one was about using Vault, not about company policy.”' },
+    { t: 'Post', note: 'Copilot posts the three immediate steps in the <b>Line 2 Shift</b> channel with a link to the SOP.' },
+    { t: 'Huddle', note: 'Copilot updates Thursday’s shift huddle invite. Say: “Procedure, how-to, team update and follow-up, and Maria never opened Vault.”' },
+  ],
+  async run(){
+    beat(1);
+    await ask('What’s our procedure when a cold storage unit has a temperature excursion?');
+    let w = startWork();
+    await tool(w, { label: 'Help Agent · Search procedures', call: 'tools/call help_agent__sys-ask__sys', ms: 2600, real: 9000,
+      req: { name: 'help_agent__sys-ask__sys', arguments: { question: 'What’s our procedure when a cold storage unit has a temperature excursion?' } },
+      resTitle: 'result · company procedure · 2 sources',
+      res: { content: [{ type: 'text', text: 'Immediate response per SOP-0117 §5.1–5.3…' }], structuredContent: { question_type: 'company_procedure', searched: ['Manufacturing SOPs', 'Facilities SOPs'], citations: [{ doc: 'SOP-0117', title: 'Cold Storage Temperature Excursion Response', version: '4.0', status: 'Effective', sections: ['5.1', '5.2', '5.3', '6.2'] }, { doc: 'WI-0388', title: 'Moving Product to a Backup Cold Storage Unit', version: '2.0', status: 'Effective' }] } },
+      why: 'The Help Agent searches only the procedure collections Maria has access to in Vault, and only Effective versions. The tool name here is a placeholder until the Help Agent’s MCP exposure is confirmed.' });
+    beat(2);
+    w.finish(`<p>Per your cold storage SOP, do these right away${cite(1)}:</p>
+      <ol>${EXC_STEPS.map(s => `<li><b>${esc(s[0])}</b> ${esc(s[1])}</li>`).join('')}</ol>
+      <p>Then, as directed by QA:</p>
+      <ul><li>If the unit doesn’t recover within 30 minutes, QA can direct a move to the backup unit (Cold Room B) using the transfer work instruction${cite(2)}.</li>
+      <li>Log a deviation within 24 hours. QA decides on product impact using the stability data, so don’t discard anything${cite(1)}.</li></ul>
+      <div class="refs"><div class="rh">References</div>
+      <div><span class="rn">1</span>${SOP_LINK} · v4.0 · Effective · §5.1–5.3, 6.2</div>
+      <div><span class="rn">2</span>${lnk('WI-0388 Moving Product to a Backup Cold Storage Unit', "toast('Opens WI-0388 v2.0 in Vault')")} · v2.0 · Effective</div></div>`);
+
+    beat(3);
+    await ask('How do I log a deviation for this in Vault?');
+    w = startWork();
+    await tool(w, { label: 'Help Agent · Vault Help', call: 'tools/call help_agent__sys-ask__sys', ms: 2000, real: 7000,
+      req: { name: 'help_agent__sys-ask__sys', arguments: { question: 'How do I log a deviation for this in Vault?', context: 'cold storage temperature excursion' } },
+      resTitle: 'result · how-to · Vault Help',
+      res: { content: [{ type: 'text', text: 'To create a deviation in Vault QMS…' }], structuredContent: { question_type: 'how_to', source: 'Vault Help', citations: [{ title: 'Creating Quality Events', product: 'Vault QMS' }] } },
+      why: 'Same tool, same question box: the Help Agent classified this as a how-to question about using Vault and answered from Vault Help instead of the company’s procedures.' });
+    w.finish(`<p>In Quality Vault${cite(1)}:</p>
+      <ol><li>Open the <b>Quality Events</b> tab and click <b>Create</b>.</li>
+      <li>Choose <b>Deviation</b> as the type.</li>
+      <li>Fill in the title, a description of what happened, and the date and time of the alarm. Add the site, department and the cold storage unit as the equipment.</li>
+      <li>Add the affected lots, if you know them, then click <b>Save</b>.</li>
+      <li>Use the <b>Submit for Triage</b> action so QA picks it up.</li></ol>
+      <p>Your SOP asks for the deviation within 24 hours, and it should reference SOP-0117. The fields you see depend on how your Vault is set up.</p>
+      <div class="refs"><div class="rh">References</div>
+      <div><span class="rn">1</span>${lnk('Vault Help · Creating Quality Events', "toast('Opens Vault Help')")}</div></div>`);
+
+    beat(4);
+    await ask('Post the three immediate steps in the Line 2 Shift channel with a link to the SOP.', { mins: 2 });
+    w = startWork();
+    await tool(w, { src: 'm365', label: 'Teams · Post to Boston Manufacturing › Line 2 Shift', call: 'Graph POST /teams/{id}/channels/{id}/messages', ms: 1000, res: { id: '1764…' }, why: 'Posted by Copilot as Maria. The post links to the SOP; channel members open it in Vault with their own access.' });
+    const postBody = `<b>Cold storage unit CS-04 is in a temperature excursion.</b> Until QA says otherwise:<ol style="margin:6px 0 4px;padding-left:20px;line-height:1.5">${EXC_STEPS.map(s => `<li>${esc(s[0])} ${esc(s[1])}</li>`).join('')}</ol>Procedure: ${SOP_LINK}`;
+    w.finish(`<p>I posted the three immediate steps in <b>Line 2 Shift</b> (Boston Manufacturing team) at ${now()} ET, with a link to SOP-0117. ${lnk('Open the post in Teams', "showView('line2')")}</p>`);
+    postTo('line2', `<div class="chan-post"><div class="meta"><b>Maria Santos</b> · ${now()} <span class="aitag">via Copilot</span></div>${postBody}</div>`);
+
+    beat(5);
+    await ask('Add a 15-minute refresher on this SOP to Thursday’s shift huddle.', { mins: 2 });
+    w = startWork();
+    await tool(w, { src: 'm365', label: 'Calendar · Find Thursday’s shift huddle', call: 'Graph GET /me/calendarView?startDateTime=2026-12-03…', ms: 900, res: { value: [{ subject: 'Line 2 shift huddle', start: '2026-12-03T06:30', end: '2026-12-03T07:00', organizer: 'Maria Santos', attendees: 14 }] } });
+    await tool(w, { src: 'm365', label: 'Calendar · Update the invite', call: 'Graph PATCH /me/events/{id}', ms: 1000, res: { end: '2026-12-03T07:15', body: '+ agenda item' }, why: 'Maria organizes the huddle, so Copilot can change it and send the update to attendees.' });
+    w.finish(`<p>I updated <b>Line 2 shift huddle</b> on <b>Thursday, Dec 3</b> and sent the update to all 14 attendees.</p>
+      <ul><li><b>Time:</b> 6:30 to 7:15 AM (was 7:00), to fit the 15 minute refresher at the end.</li>
+      <li><b>Agenda:</b> Added “Refresher: SOP-0117 Cold Storage Temperature Excursion Response (15 min)”, with a link to the SOP.</li>
+      <li><b>Calendar:</b> ${lnk('Open the event in Outlook', "toast('Opens the event in Outlook')")}</li></ul>`);
+  }
+};
+
+/* ============================================================
+   Scenario 5 · Monday MLR prep (PromoMats)
+   ============================================================ */
+// [doc number, name, material type, reviewer, reviewer role, author, rounds, verdict comment, open question, disagreement summary]
+const MLR = [
+  ['BDX-US-0398', 'Brandex Patient Starter Brochure', 'Patient brochure', 'Mark Ruiz', 'Legal', 'Jason Pike', 5,
+    '“Free first fill” needs the savings card eligibility terms next to it, not on the back panel.',
+    'Can the eligibility terms sit next to the offer without breaking the layout?',
+    'Legal wants the savings card terms beside the “free first fill” offer; the author says the back panel meets the template.'],
+  ['BDX-US-0377', 'Brandex Q1 Banner Ad', 'Banner ad', 'Sam Patel', 'Regulatory', 'Jason Pike', 4,
+    'ISI is not visible without scrolling at mobile sizes. Fair balance issue.',
+    'Does a scrolling ISI frame meet fair balance at mobile sizes, or does the ad need a larger format?',
+    'Regulatory says the ISI isn’t visible enough on mobile; the author says the scrolling ISI frame is the agency standard.'],
+  ['BDX-US-0412', 'Brandex HCP Detail Aid', 'HCP detail aid', 'Dr. Helen Chen', 'Medical', 'Anna Kowal', 3,
+    'The “52% fewer flares” claim on p.2 doesn’t match the primary endpoint in the cited study.',
+    'Restate the claim against the primary endpoint, or cite the secondary endpoint it actually comes from?',
+    'Medical says the efficacy number on page 2 comes from a secondary endpoint; the author cited the primary study.'],
+  ['BDX-US-0421', 'Brandex HCP Email: Dosing Made Simple', 'HCP email', 'Dr. Helen Chen', 'Medical', 'Anna Kowal', 3,
+    '“Once daily for every patient” overstates the label. The renal dosing adjustment is missing.',
+    'Add the renal dosing exception to the headline, or drop “every patient”?',
+    'Medical says “every patient” overstates the label because of the renal dosing exception; the author wants to keep the headline short.'],
+  ['BDX-US-0433', 'Brandex Sales Training: Competitive Landscape', 'Sales training', 'Dr. Omar Haddad', 'Medical', 'Lucy Tran', 2,
+    'The comparison chart uses cross-trial data without a disclaimer.',
+    'Add a cross-trial disclaimer, or remove the comparison chart?',
+    'Medical objects to comparing results across separate trials; the author says reps need the chart for competitor questions.'],
+];
+const mlrLink = (d) => lnk(d[0], `toast('Opens ${d[0]} in Vault')`);
+
+const SC_MLR = {
+  id: 'mlr',
+  agentName: 'Vault PromoMats',
+  vaultName: 'PromoMats Vault', vaultHost: 'promo-demo.veevavault.com',
+  idp: 'Microsoft Entra ID', idpHost: 'login.microsoftonline.com',
+  firstTool: 'query_agent__sys-query_vault__sys',
+  clock0: 9*60 + 5,
+  agentDesc: 'Ask about promotional materials, review workflows and claims in <b>PromoMats Vault</b> (promo-demo.veevavault.com). Answers run as you, with your Vault permissions.',
+  starters: [['MLR prep', 'Which Brandex documents got a “Needs Meeting” verdict on a review task this week?'], ['My reviews', 'Which documents are waiting on my review?'], ['Expiring', 'Which Brandex materials expire in the next 60 days?']],
+  users: { priya: { name: 'Priya Shah', initials: 'PS', color: '#b4009e', vaultUser: 'priya.shah@verteva-promo.com' } },
+  side: [
+    { group: 'Chats', items: [
+      { id: 'agent', name: 'Vault PromoMats', icon: 'V', color: '#5b5fc7' },
+      { id: 'chen', name: 'Dr. Helen Chen', icon: 'HC', color: '#0f6cbd', round: true },
+      { id: 'anna', name: 'Anna Kowal', icon: 'AK', color: '#8a6a3d', round: true },
+    ]},
+    { group: 'Teams and channels', items: [
+      { id: 'brand', name: 'Brandex Brand Team', icon: 'BX', color: '#c19c00' },
+      { id: 'gen', name: 'General', sub: true, channel: true },
+    ]},
+  ],
+  beats: [
+    { t: 'Connect (OAuth)', note: 'Setup line: <b>Priya is a brand coordinator. Every week she runs an MLR meeting for documents that are stuck going back and forth between the author and reviewers. Today she builds that agenda by hand from Vault, and it takes an hour.</b> Her first question hits the 401 challenge and she signs in with Entra ID SSO.' },
+    { t: 'Find', note: '<b>Query Agent</b> returns the documents, plus the reviewer, author and verdict comments for each. Say: “That used to mean clicking through every review workflow. Now it’s one question.”' },
+    { t: 'Disagreements', note: 'Copilot summarizes the verdict comments it already has (no new Vault call). Then <b>Base Document Chat</b>, Ask a Question, shows the document side of the hardest one. Say: “She walks in knowing what each argument is about before anyone opens a PDF.”' },
+    { t: 'Agenda', note: 'Copilot drafts the agenda from what it already knows: one item per document, 10 minutes each, the most contested first (most review rounds).' },
+    { t: 'Invite', note: 'Copilot updates the recurring invite, adds the missing attendees and checks everyone’s calendar. Say: “Two of the medical reviewers weren’t on the invite. Copilot added them, and Dr. Chen has a conflict.”' },
+    { t: 'Follow-up', note: 'Copilot sends the Teams message to Dr. Chen. Say: “Agenda, attendees and follow-up, done without leaving Teams.”' },
+  ],
+  async run(){
+    beat(1);
+    await ask('Which Brandex documents got a “Needs Meeting” verdict on a review task this week?');
+    let w = startWork();
+    await tool(w, { label: 'Query Agent · Review tasks with a Needs Meeting verdict', call: 'tools/call query_agent__sys-query_vault__sys', ms: 2600, real: 18000,
+      req: { name: 'query_agent__sys-query_vault__sys', arguments: { prompt: 'Brandex documents with a Needs Meeting verdict on a review task completed this week, with reviewer, author and verdict comments' } },
+      resTitle: 'result · 5 documents',
+      res: { structuredContent: { vql: "SELECT document__sys.document_number__v, document__sys.name__v, task_owner__sys, verdict__sys, verdict_comment__sys\nFROM inactive_workflow_task_items__sys\nWHERE verdict__sys = 'needs_meeting__c'\n  AND document__sys.product__v.name__v = 'Brandex'\n  AND task_completion_date__sys >= '2026-11-23'", rows: MLR.map(d => ({ document: d[0], reviewer: d[3], author: d[5], review_rounds: d[6] })) }, _meta: { 'ui/resourceUri': 'ui://vault/views/list' } },
+      why: 'Runs as Priya: she only gets documents and review tasks she can see in Vault. The VQL is illustrative.' });
+    beat(2);
+    w.finish(`<p><b>5 Brandex documents</b> got a <b>Needs Meeting</b> verdict this week. Dr. Helen Chen raised two of them.</p>
+      ${listApp({ title: 'Needs Meeting verdicts', sub: 'Brandex · review tasks completed this week', cols: ['Document', 'Name', 'Reviewer', 'Author', 'Verdict comment'],
+        rows: MLR.map(d => [`<span class="rid">${d[0]}</span>`, esc(d[1]), `${esc(d[3])}<div class="small">${d[4]}</div>`, esc(d[5]), esc(d[7])]),
+        footer: `5 documents · Query Agent · results as of ${now()}`,
+        fallback: `<ul>${MLR.map(d => `<li><b>${d[0]}</b> ${esc(d[1])}. ${esc(d[3])} (${d[4]}): “${esc(d[7])}” Author: ${esc(d[5])}</li>`).join('')}</ul><i>MCP App off: the client shows the tool's text content.</i>` })}`);
+
+    beat(3);
+    await ask('For each one, what’s the disagreement about?');
+    w = startWork();
+    await sleep(900);
+    w.finish(`<p>From the verdict comments:</p>
+      <ul>${MLR.map(d => `<li><b>${d[0]}</b> ${esc(d[1])}: ${esc(d[9])}</li>`).join('')}</ul>
+      <p>The detail aid (BDX-US-0412) is the hardest one. It's on its third round, and the comment is about the evidence rather than the wording.</p>`);
+    await ask('On BDX-US-0412, which claims on page 2 support the efficacy statement?');
+    w = startWork();
+    await tool(w, { label: 'Base Document Chat · Ask a question on BDX-US-0412', call: 'tools/call base_document_chat_agent__sys-ask_questions_on_document__sys', ms: 2400, real: 8000,
+      req: { name: 'base_document_chat_agent__sys-ask_questions_on_document__sys', arguments: { document_number: 'BDX-US-0412', question: 'Which claims on page 2 support the efficacy statement?' } },
+      res: { content: [{ type: 'text', text: 'Page 2 links two claims to the efficacy statement…' }] },
+      why: 'Base Document Chat reads the first 20 pages of the document, text only, as Priya.' });
+    w.finish(`<p>On page 2 of ${mlrLink(MLR[2])} (Brandex HCP Detail Aid), the statement “Brandex patients had 52% fewer flares” is supported by two linked claims:</p>
+      <ol><li><b>CLM-1187</b> “Reduced annualized flare rate vs. placebo”, referencing the Phase 3 study's <b>primary endpoint</b> (a 38% reduction at week 52).</li>
+      <li><b>CLM-1204</b> “52% fewer severe flares”, referencing a <b>secondary endpoint</b> in the same study (severe flares only).</li></ol>
+      <p>So the 52% figure comes from the secondary endpoint, while the headline reads as all flares. That's the gap Dr. Chen flagged.</p>`);
+
+    beat(4);
+    await ask('Build an agenda: one item per document, 10 minutes each, the most contested first, with the open question and a Vault link for each.', { mins: 3 });
+    w = startWork();
+    await sleep(900);
+    w.finish(`<p><b>Brandex MLR review</b>, Thursday, Dec 3, 2:00 to 2:50 PM. Ordered by review rounds, most first.</p>
+      <table class="md"><thead><tr><th>Time</th><th>Document</th><th>Rounds</th><th>Open question</th><th>People</th></tr></thead><tbody>
+      ${MLR.map((d, i) => `<tr><td>${fmtTime(14*60 + i*10)}</td><td>${mlrLink(d)} ${esc(d[1])}</td><td>${d[6]}</td><td>${esc(d[8])}</td><td>${esc(d[3])}, ${esc(d[5])}</td></tr>`).join('')}
+      </tbody></table>`);
+
+    beat(5);
+    await ask('Update Thursday’s MLR review invite with this agenda and add every author and reviewer from these documents. Flag anyone with a conflict.', { mins: 2 });
+    w = startWork();
+    await tool(w, { src: 'm365', label: 'Calendar · Find Thursday’s MLR review', call: 'Graph GET /me/calendarView?startDateTime=2026-12-03…', ms: 900, res: { value: [{ subject: 'Brandex MLR review', recurrence: 'weekly', start: '2026-12-03T14:00', end: '2026-12-03T14:50', organizer: 'Priya Shah', attendees: ['Mark Ruiz', 'Sam Patel', 'Jason Pike', 'Anna Kowal', 'Lucy Tran'] }] } });
+    await tool(w, { src: 'm365', label: 'Calendar · Check free/busy for 7 people', call: 'Graph POST /me/calendar/getSchedule', ms: 1100, res: { value: [{ scheduleId: 'helen.chen@…', items: [{ status: 'busy', subject: 'Medical Affairs leadership sync', start: '13:30', end: '14:20' }] }, { scheduleId: 'omar.haddad@…', items: [] }] } });
+    await tool(w, { src: 'm365', label: 'Calendar · Update this occurrence', call: 'Graph PATCH /me/events/{occurrence-id}', ms: 1000, res: { attendees: 7, body: 'agenda' }, why: 'Only Thursday’s occurrence changes; the rest of the weekly series is left alone.' });
+    w.finish(`<p>I updated Thursday's <b>Brandex MLR review</b> (2:00 to 2:50 PM) with the agenda and sent the update. The rest of the weekly series is unchanged.</p>
+      <ul><li><b>Added:</b> Dr. Helen Chen and Dr. Omar Haddad, the two medical reviewers who weren't on the invite.</li>
+      <li><b>Conflict:</b> Dr. Chen is in the Medical Affairs leadership sync until 2:20 PM. Her two documents, BDX-US-0412 and BDX-US-0421, are at 2:20 and 2:30, so she can make them if she joins at 2:20.</li>
+      <li><b>Everyone else</b> is free.</li>
+      <li><b>Calendar:</b> ${lnk('Open the event in Outlook', "toast('Opens the event in Outlook')")}</li></ul>`);
+
+    beat(6);
+    await ask('Message Dr. Chen in Teams. Ask if she can join for her two items at 2:20, or send a delegate.', { mins: 1 });
+    w = startWork();
+    await tool(w, { src: 'm365', label: 'Teams · Send a chat message to Dr. Helen Chen', call: 'Graph POST /chats/{id}/messages', ms: 900, res: { id: '1764…' }, why: 'Sent by Copilot as Priya.' });
+    const msg = `Hi Helen, you're on Thursday's Brandex MLR review for BDX-US-0412 (detail aid) and BDX-US-0421 (dosing email). They're at 2:20 and 2:30, right after your leadership sync. Can you join at 2:20, or send a delegate from Medical? Thanks, Priya`;
+    w.finish(`<p>I sent this to Dr. Helen Chen in Teams at ${now()}: ${lnk('Open the chat', "showView('chen')")}</p><p><i>“${esc(msg)}”</i></p>`);
+    postTo('chen', `<div class="chan-post"><div class="meta"><b>Priya Shah</b> · ${now()} <span class="aitag">via Copilot</span></div>${esc(msg)}</div>`);
+  }
+};
+
+const SCENARIOS = { quality: SC_QUALITY, sop: SC_SOP, rim: SC_RIM, help: SC_HELP, mlr: SC_MLR };
 
 /* ============================================================
    Boot / restart / jump
@@ -956,6 +1181,17 @@ document.addEventListener('keydown', e => {
 const params = new URLSearchParams(location.search);
 if (params.get('scenario') && SCENARIOS[params.get('scenario')]) $('#scenarioSel').value = params.get('scenario');
 if (params.get('hood') === '1') { $('#hood').classList.add('open'); }
+if (params.get('chrome') === '0') document.body.classList.add('noproto');
+/* Capture hook for uiflow/capture.mjs: read and fire the pending action, open views. */
+window.__proto = {
+  get pending(){ return pending ? pending.label : null; },
+  get pendingText(){ return pending && typeof pending.def === "string" ? pending.def : null; },
+  get beat(){ return S.beat; },
+  get finished(){ return !!S.finished; },
+  fire(){ if (pending) pending.fire(); },
+  showView, toggleHood,
+  get hood(){ return !!S.hood; }
+};
 start($('#scenarioSel').value);
 </script>
 </body>
