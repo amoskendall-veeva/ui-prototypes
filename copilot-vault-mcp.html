@@ -260,6 +260,173 @@ details.used .work{margin:6px 0 2px 14px}
 
 @media (max-width:900px){.side{display:none}.hood.open{width:300px}.hood .list{width:300px}.starters{grid-template-columns:1fr}}
 @media (max-width:640px){.rail{display:none}.hood.open{position:absolute;right:0;top:0;bottom:0;z-index:5}.thread{padding:0 12px}.compose{padding:6px 12px 12px}}
+/* ---------- Workflow builder (scenario 6) ---------- */
+#flow{display:none;flex:1;min-height:0;background:#141414;color:#e6e6e6;font-size:14px}
+body.flowmode #teams{display:none}
+body.flowmode #flow{display:flex}
+.fl-rail{width:68px;background:#1b1b1b;border-right:1px solid #2a2a2a;display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:22px;flex:none}
+.fl-rail svg{width:24px;height:24px;color:#cfcfcf}
+.fl-rail .on{background:#2f2f2f;border-radius:8px;padding:8px;width:auto;height:auto}
+.fl-rail .sp{flex:1}
+.fl-rail .av{width:28px;height:28px;border-radius:50%;background:#4f52b2;color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center}
+.fl-logo{width:30px;height:30px;border-radius:8px;background:conic-gradient(from 200deg,#2b88d8,#a55bdc,#f05a7e,#f7a531,#5cc45a,#2b88d8);position:relative}
+.fl-logo::after{content:"";position:absolute;inset:9px;border-radius:3px;background:#1b1b1b;opacity:.35}
+.fl-main{flex:1;display:flex;flex-direction:column;min-width:0}
+.fl-top{height:64px;border-bottom:1px solid #2a2a2a;display:flex;align-items:center;padding:0 16px 0 26px;gap:12px;flex:none;position:relative}
+.fl-title{font-weight:600;font-size:16px}
+.fl-pub{font-size:12px;font-weight:600;color:#5fd38d;background:#123a25;border-radius:5px;padding:2px 7px}
+.fl-tabs{position:absolute;left:50%;transform:translateX(-50%);display:flex;background:#262626;border-radius:9px;padding:4px;gap:2px}
+.fl-tabs span{padding:6px 16px;border-radius:7px;color:#bdbdbd;font-weight:500;cursor:pointer}
+.fl-tabs span.on{background:#3a3a3a;color:#fff;font-weight:600}
+.fl-tr{margin-left:auto;display:flex;align-items:center;gap:22px;color:#cfcfcf}
+.fl-tr svg{width:20px;height:20px}
+.fl-tr .runbtn{cursor:pointer;border-radius:6px;padding:4px}
+.fl-tr .runbtn.hl{background:#4f52b2;color:#fff;box-shadow:0 0 0 3px #4f52b255}
+.fl-tr .pubbtn{background:#2d2d2d;color:#8a8a8a;border:none;border-radius:6px;padding:7px 24px;font-weight:600}
+.fl-canvas{flex:1;position:relative;min-height:0;background-color:#141414;background-image:radial-gradient(#2c2c2c 1px,transparent 1px);background-size:18px 18px;overflow:hidden}
+.fl-nodes{position:absolute;left:250px;right:460px;top:68%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center}
+.fl-node{width:190px;height:66px;border:1.5px solid #4a4a4a;border-radius:22px;background:#1b1b1b;display:flex;align-items:center;gap:14px;padding:0 18px;position:relative;cursor:pointer;flex:none}
+.fl-node.sel{border:2.5px solid #f2f2f2}
+.fl-node .ic{width:24px;height:24px;flex:none;display:grid;place-items:center}
+.fl-node b{display:block;font-weight:600;font-size:14px}
+.fl-node::before,.fl-node::after{content:"";position:absolute;top:50%;width:8px;height:8px;border-radius:50%;background:#d0d0d0;transform:translateY(-50%)}
+.fl-node::before{left:-5px}.fl-node::after{right:-5px}
+.fl-node.first::before{display:none}
+.fl-link{width:64px;height:2px;background:#7c86d8;flex:none}
+.fl-badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#5fd38d;background:#123a25;border-radius:6px;padding:2px 7px;margin-top:3px}
+.fl-badge svg{width:13px;height:13px}
+.fl-badge.run{color:#c7cbff;background:#2a2d55}
+.fl-spin{width:11px;height:11px;border:2px solid #c7cbff55;border-top-color:#c7cbff;border-radius:50%;animation:spin .8s linear infinite;display:inline-block}
+.fl-act{position:absolute;left:22px;top:28px;width:430px;background:#1d1d1d;border:1px solid #2a2a2a;border-radius:10px;padding:18px 22px;display:none}
+.fl-act.show{display:block}
+.fl-act h3{margin:0 0 18px;font-size:17px;font-weight:600;display:flex}
+.fl-act h3 span{margin-left:auto;color:#cfcfcf;font-weight:400}
+.fl-act .tools{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.fl-sel{border:1px solid #4a4a4a;border-radius:6px;padding:6px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1b1b1b;min-width:128px}
+.fl-sel::after{content:"";width:7px;height:7px;border-right:1.5px solid #bbb;border-bottom:1.5px solid #bbb;transform:rotate(45deg) translateY(-3px)}
+.fl-cb{width:16px;height:16px;border:1.5px solid #8a8a8a;border-radius:3px;flex:none}
+.fl-act .selrow{display:flex;align-items:center;gap:12px;color:#d6d6d6;margin-bottom:10px}
+.fl-act .selrow span:last-child{margin-left:auto;color:#9a9a9a;font-size:13px}
+.fl-run{display:flex;align-items:center;gap:14px;padding:11px 20px;border-radius:8px;margin-bottom:8px;background:#1a1a1a;cursor:pointer}
+.fl-run.sel{background:#2c2c2c;border-left:3px solid #7c86d8}
+.fl-panel{position:absolute;right:22px;top:28px;bottom:22px;width:420px;background:#1d1d1d;border:1px solid #2a2a2a;border-radius:12px;padding:20px 24px;overflow:auto;display:none}
+.fl-panel.show{display:block}
+.fl-panel .ph{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:600;margin-bottom:18px}
+.fl-panel .ph .x{margin-left:auto;color:#cfcfcf;font-weight:400;font-size:20px}
+.fl-ptabs{display:flex;gap:6px;margin-bottom:24px}
+.fl-ptabs span{padding:6px 16px;border-radius:7px;color:#c4c4c4;cursor:pointer;border:1px solid transparent}
+.fl-ptabs span.on{border-color:#4a4a4a;background:#1b1b1b;color:#fff;font-weight:600}
+.fl-panel label{display:block;font-weight:600;margin:16px 0 8px;font-size:14px}
+.fl-panel label i{color:#f06a6a;font-style:normal}
+.fl-panel .help{font-size:12px;color:#a8a8a8;margin-top:6px}
+.fl-in{border:1px solid #4a4a4a;border-radius:6px;padding:8px 12px;background:#141414;color:#e6e6e6;min-height:36px}
+.fl-in.area{min-height:84px;color:#b8b8b8;line-height:1.55}
+.fl-in.sel{display:flex;justify-content:space-between;align-items:center}
+.fl-in.sel::after{content:"";width:7px;height:7px;border-right:1.5px solid #bbb;border-bottom:1.5px solid #bbb;transform:rotate(45deg) translateY(-3px)}
+.fl-row{display:flex;gap:12px}.fl-row>div{flex:1}
+.fl-info{border:1px solid #333;border-radius:8px;padding:14px 16px;margin-top:12px;background:#1a1a1a;display:flex;gap:10px;align-items:center}
+.fl-info::before{content:"i";width:16px;height:16px;border-radius:50%;background:#cfcfcf;color:#1a1a1a;font-size:11px;font-weight:700;display:grid;place-items:center}
+.fl-div{display:flex;align-items:center;gap:12px;color:#bdbdbd;font-size:13px;margin:18px 0 4px}
+.fl-div::before,.fl-div::after{content:"";flex:1;height:1px;background:#3a3a3a}
+.fl-edit{display:block;margin:22px auto 0;background:transparent;border:1px solid #4a4a4a;color:#e6e6e6;border-radius:18px;padding:6px 22px;font-weight:600}
+.fl-conn{display:flex;align-items:center;gap:8px;color:#b8b8b8;font-size:13px;padding-bottom:12px;border-bottom:1px solid #333}
+.fl-conn .dot{width:10px;height:10px;border-radius:50%;background:#5fd38d}
+.fl-chip{width:20px;height:20px;border-radius:5px;background:#4f52b2;display:grid;place-items:center;margin-right:8px}
+.fl-btns{display:flex;gap:8px;align-items:center}
+.fl-btns .fl-in{flex:1}
+.fl-btns button{background:#2d2d2d;border:1px solid #3a3a3a;color:#8a8a8a;border-radius:6px;padding:7px 12px}
+.fl-out{border:1px solid #333;border-radius:8px;padding:12px 14px;margin-top:10px;background:#1a1a1a;line-height:1.5}
+.fl-out .oh{display:flex;font-weight:600;margin-bottom:4px}
+.fl-out .oh span{margin-left:auto;color:#bdbdbd;letter-spacing:6px;font-weight:400}
+.fl-out p{margin:0 0 8px}.fl-out ul{margin:0 0 4px;padding-left:18px}
+.fl-out table{border-collapse:collapse;margin:6px 0;font-size:13px}
+.fl-out th,.fl-out td{border:1px solid #3a3a3a;padding:5px 7px;text-align:left;vertical-align:top}
+.fl-out a{color:#9aa4ff}
+.fl-credits{font-size:12px;color:#cfcfcf;margin-top:16px}
+.fl-zoom{position:absolute;left:22px;bottom:22px;background:#1d1d1d;border:1px solid #2a2a2a;border-radius:8px;padding:8px 16px;display:flex;gap:26px;color:#cfcfcf;font-size:14px}
+.fl-tour{position:absolute;right:470px;bottom:22px;background:#1d1d1d;border:1px solid #3a3a3a;border-radius:8px;padding:9px 16px;font-weight:600}
+.fl-tour.wide{right:22px}
+
+/* ---------- Copilot Chat surface (same thread DOM, different skin) ---------- */
+.cp-only{display:none}
+#cpside,#cptop{display:none}
+body.copilot .titlebar,body.copilot .rail,body.copilot .side,body.copilot #chead{display:none}
+body.copilot .cp-only{display:revert}
+body.copilot #teams{background:#262626;color:#ececec;--text:#ececec;--text2:#b4b4b4;--text3:#8c8c8c;--line:#3b3b3b;--bubble:transparent;--brand-l:#3a3a3a}
+body.copilot #teams a{color:#b4b7ff}
+body.copilot #cpside{display:flex;flex-direction:column;width:232px;background:#1e1e1e;border-right:1px solid #333;flex:none;font-size:13px;color:#e6e6e6}
+#cpside .cph{display:flex;align-items:center;gap:10px;padding:14px 14px 10px;font-size:16px;font-weight:600}
+#cpside .cph .ic{margin-left:auto;display:flex;gap:10px;color:#a8a8a8}
+#cpside .nav{padding:2px 6px}
+#cpside .ni{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:6px;color:#dcdcdc}
+#cpside .ni svg{width:16px;height:16px;flex:none;color:#bdbdbd}
+#cpside .ni.sel,#cpside .ci.sel{background:#383838;color:#fff}
+#cpside .gh{font-size:11.5px;color:#8c8c8c;padding:16px 14px 6px}
+#cpside .ci{padding:6px 8px;margin:0 6px;border-radius:6px;color:#d4d4d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cpside .ci.sel{font-weight:600}
+#cpside .foot{margin-top:auto;display:flex;align-items:center;gap:9px;padding:12px 14px;border-top:1px solid #2e2e2e}
+#cpside .foot .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;color:#fff}
+#cpside .foot .nm{font-size:12.5px;line-height:1.25}
+#cpside .foot .nm .wk{background:#e6e6e6;color:#1e1e1e;border-radius:3px;font-size:9.5px;font-weight:700;padding:0 4px;margin-right:5px}
+#cpside .foot .nm small{display:block;color:#8c8c8c;font-size:11px}
+#cpside .foot .gear{margin-left:auto;color:#a8a8a8}
+body.copilot #cptop{display:flex;align-items:center;gap:10px;height:46px;padding:0 18px;flex:none}
+#cptop .model{font-size:13px;color:#cfcfcf;display:flex;align-items:center;gap:4px}
+#cptop .r{margin-left:auto;display:flex;align-items:center;gap:10px;color:#a8a8a8}
+body.copilot .conn{border-color:#444;color:#bdbdbd}
+body.copilot .hoodbtn{background:#2f2f2f;border-color:#444;color:#d4d4d4}
+body.copilot .hoodbtn.on{background:#3a3b5c;border-color:#7b7ff0;color:#fff}
+body.copilot .thread{max-width:780px;gap:22px}
+body.copilot .msg .botav{display:none}
+body.copilot .msg.user .meta{display:none}
+body.copilot .msg.user .col{max-width:560px}
+body.copilot .msg.user .bubble{background:#3a3a3a;color:#f2f2f2;border-radius:10px;padding:9px 14px}
+body.copilot .msg.bot .col{max-width:100%}
+body.copilot .msg.bot .bubble{padding:0;width:100%}
+body.copilot .msg.bot .meta{font-size:13px;color:#ececec;font-weight:600;margin-bottom:6px}
+body.copilot .msg.bot .meta .aitag,body.copilot .msg.bot .meta .tm{display:none}
+.meta .cpic{width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,#7b6cf6,#4f52b2);place-items:center;flex:none}
+body.copilot .meta .cpic{display:grid}
+.meta .cpic svg{width:11px;height:11px}
+body.copilot .fb{gap:16px;color:#a8a8a8}
+body.copilot .fb button:hover,body.copilot .fb button.on{color:#fff}
+body.copilot .bubble .cite{background:#3a3b5c;color:#c9cbff}
+body.copilot .bubble .refs{border-top-color:#3b3b3b;color:#cfcfcf}
+body.copilot .bubble .refs .rn{background:#3a3b5c;color:#c9cbff}
+body.copilot .bubble table.md{background:transparent}
+body.copilot .bubble table.md th,body.copilot .bubble table.md td{border-color:#444}
+body.copilot .bubble table.md th{background:#2f2f2f}
+body.copilot .app{background:#2b2b2b;border-color:#444}
+body.copilot .app .ah,body.copilot .app .af{background:#303030;border-color:#3d3d3d}
+body.copilot .app th{border-color:#3d3d3d}
+body.copilot .app td{border-color:#353535}
+body.copilot .app tr:hover td{background:#333344}
+body.copilot .app .rid{color:#8db8ff}
+body.copilot .abtn,body.copilot .btn{background:#333;border-color:#4a4a4a;color:#ececec}
+body.copilot .btn.pri{background:#5b5fc7;border-color:#5b5fc7;color:#fff}
+body.copilot .signin{background:#2d2d2d;border-color:#444}
+body.copilot .signin .lk{background:#3d3326}
+body.copilot .signin.ok{background:#25301f;border-color:#3f5a35}
+body.copilot .src.vault{background:#3d3326;color:#ffc47a}
+body.copilot .src.m365{background:#33345a;color:#c9cbff}
+body.copilot .shimmer{background-image:linear-gradient(90deg,#9a9a9a 0%,#e0e0e0 50%,#9a9a9a 100%)}
+body.copilot .starter{background:#2d2d2d;border-color:#444}
+body.copilot .starter b{color:#c9cbff}
+body.copilot .starter.hl{border-color:#7b7ff0;box-shadow:0 0 0 2px rgba(123,127,240,.3)}
+body.copilot .compose{padding:6px 24px 10px}
+body.copilot .compose .inner{max-width:780px}
+body.copilot .box{background:#2f2f2f;border:1px solid #474747;border-radius:22px;flex-wrap:wrap;padding:12px 16px 10px;gap:8px}
+body.copilot .box .ta{flex-basis:100%;color:#ececec}
+body.copilot .box .ta.ph{color:#9a9a9a}
+body.copilot .box .icons{display:none}
+.cprow{display:none;align-items:center;gap:10px;width:100%;color:#bdbdbd}
+body.copilot .cprow{display:flex}
+.cprow .chip{display:inline-flex;align-items:center;gap:6px;background:#3a3a3a;border:1px solid #4a4a4a;border-radius:6px;padding:2px 8px;font-size:12px;color:#ececec}
+.cprow .chip i{width:16px;height:16px;border-radius:4px;background:linear-gradient(135deg,#7b6cf6,#4f52b2);display:grid;place-items:center}
+.cprow .chip i svg{width:10px;height:10px}
+.cprow .send{border:none;background:none;color:#c9cbff;padding:0;display:grid;place-items:center}
+.cpdisc{text-align:center;font-size:11px;color:#8c8c8c;margin-top:8px}
+body.copilot .hood{--text:#242424;--text2:#616161;--text3:#8a8a8a;--line:#e0e0e0;color:var(--text)}
 </style>
 </head>
 <body>
@@ -274,9 +441,11 @@ details.used .work{margin:6px 0 2px 14px}
       <option value="rim">3 · Submission readiness check-in (RIM)</option>
       <option value="help">4 · What do I do right now? (Help Agent)</option>
       <option value="mlr">5 · Monday MLR prep (PromoMats)</option>
+      <option value="flow">6 · Scheduled workflow (Vault MCP)</option>
     </select>
     <div class="steps" id="steps"></div>
     <div class="spacer"></div>
+    <button class="pbtn" id="surfBtn">Surface: Teams</button>
     <button class="pbtn" id="timingBtn" title="Demo timing shortens tool calls; Realistic uses the agent cards' averages (Query Agent ≈ 18 s)">Timing: Demo</button>
     <button class="pbtn on" id="appBtn" title="MCP App: render list results as a UI widget. Off shows the text fallback a client without MCP App support gets.">MCP App: On</button>
     <button class="pbtn" id="resetBtn">Restart</button>
@@ -308,12 +477,20 @@ details.used .work{margin:6px 0 2px 14px}
       <div class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5Z"/></svg>Copilot</div>
       <div class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13v7M13 16.5h7"/></svg>Apps</div>
     </nav>
+    <aside id="cpside" aria-label="Copilot">
+      <div class="cph">Copilot<span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></span></div>
+      <div class="nav" id="cpnav"></div>
+      <div class="gh">Chats</div>
+      <div id="cpchats"></div>
+      <div class="foot"><div class="av" id="cpAv">DW</div><div class="nm"><span class="wk">Work</span><span id="cpName"></span><small>Microsoft 365 Copilot</small></div><span class="gear"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span></div>
+    </aside>
     <aside class="side">
       <h2>Chat</h2>
       <div class="filters"><span>Unread</span><span>Channels</span><span>Chats</span><span>Meeting chats</span></div>
       <div id="sideList"></div>
     </aside>
     <main class="main">
+      <div id="cptop"></div>
       <div class="chead" id="chead"></div>
       <div class="scroll" id="scroll"><div class="thread" id="thread"></div></div>
       <div class="compose" id="compose">
@@ -326,7 +503,9 @@ details.used .work{margin:6px 0 2px 14px}
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14M5 12h14"/></svg>
               <button class="send" id="sendBtn" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg></button>
             </div>
+            <div class="cprow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14M5 12h14"/></svg><span class="chip" id="cpChip"></span><span class="spacer"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><button class="send" id="cpSend" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg></button></div>
           </div>
+          <div class="cpdisc cp-only">AI-generated content may be incorrect</div>
         </div>
       </div>
     </main>
@@ -337,6 +516,8 @@ details.used .work{margin:6px 0 2px 14px}
     </aside>
   </div>
 </div>
+
+<div id="flow"></div>
 
 <!-- OAuth popup -->
 <div class="ov" id="ov">
@@ -407,10 +588,11 @@ function addNode(node){
 function mk(html){ const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
 
 function userMsg(text){
+  S.titled = true; renderCp();
   return addNode(mk(`<div class="msg user"><div class="col"><div class="meta">${now()}</div><div class="bubble">${esc(text)}</div></div></div>`));
 }
 function botMsg(inner, opts={}){
-  const n = mk(`<div class="msg bot"><div class="botav">${BOT_SVG}</div><div class="col"><div class="meta">${esc(S.sc.agentName)} <span class="aitag">AI agent</span> ${now()}</div><div class="bubble"></div></div></div>`);
+  const n = mk(`<div class="msg bot"><div class="botav">${BOT_SVG}</div><div class="col"><div class="meta"><span class="cpic cp-only">${BOT_SVG}</span>${esc(S.sc.agentName)} <span class="aitag">AI agent</span> <span class="tm">${now()}</span></div><div class="bubble"></div></div></div>`);
   const b = n.querySelector('.bubble');
   if (typeof inner === 'string') b.innerHTML = inner; else b.appendChild(inner);
   if (!opts.nofb) b.appendChild(feedback());
@@ -420,8 +602,9 @@ function botMsg(inner, opts={}){
 /* Working indicator: list of tool steps that check off */
 const THUMB = '<path d="M7 10v10M7 10l4-7c1.3 0 2.2 1.1 2 2.4L12.5 9H18a2 2 0 0 1 2 2.3l-1.2 6.9a2 2 0 0 1-2 1.8H7m0-10H4.5a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5H7"/>';
 function feedback(){
-  const f = mk(`<div class="fb"><button aria-label="Like" title="Like"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${THUMB}</svg></button><button aria-label="Dislike" title="Dislike"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" style="transform:scaleY(-1)">${THUMB}</svg></button></div>`);
-  f.querySelectorAll('button').forEach(btn => btn.onclick = () => { f.querySelectorAll('button').forEach(x => x !== btn && x.classList.remove('on')); btn.classList.toggle('on'); });
+  const CP = (l, d) => `<button class="cp-only" aria-label="${l}" title="${l}" onclick="toast('Not part of the prototype flow')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${d}</svg></button>`;
+  const f = mk(`<div class="fb">${CP('Copy', '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>')}<button aria-label="Like" title="Like"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${THUMB}</svg></button><button aria-label="Dislike" title="Dislike"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" style="transform:scaleY(-1)">${THUMB}</svg></button>${CP('Regenerate', '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/>')}${CP('More', '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>')}</div>`);
+  f.querySelectorAll('button:not(.cp-only)').forEach(btn => btn.onclick = () => { f.querySelectorAll('button:not(.cp-only)').forEach(x => x !== btn && x.classList.remove('on')); btn.classList.toggle('on'); });
   return f;
 }
 function startWork(){
@@ -444,7 +627,7 @@ function startWork(){
       const b = msg.querySelector('.bubble'); b.innerHTML = ''; if (this.steps.length) b.appendChild(used);
       const content = typeof html === 'string' ? mk(`<div>${html}</div>`) : html;
       b.appendChild(content);
-      msg.querySelector('.meta').lastChild.textContent = ' ' + now();
+      msg.querySelector('.meta .tm').textContent = now();
       b.appendChild(feedback());
       scrollDown();
       return content;
@@ -485,7 +668,8 @@ async function typeInto(text){
   for (let i = 1; i <= text.length; i += 2){ ta.innerHTML = esc(text.slice(0, i)) + '<span class="caret"></span>'; await sleep(14); }
   ta.textContent = text; await sleep(250);
 }
-function clearCompose(){ const ta = $('#ta'); ta.textContent = 'Type a message'; ta.classList.add('ph'); }
+function phText(){ return surface === 'copilot' && S.sc ? 'Message ' + S.sc.agentName : 'Type a message'; }
+function clearCompose(){ const ta = $('#ta'); ta.textContent = phText(); ta.classList.add('ph'); }
 
 async function ask(text, opts={}){
   const v = await waitAction('Send: “' + (text.length > 48 ? text.slice(0,48) + '…' : text) + '”', text);
@@ -597,9 +781,37 @@ function renderHead(){
     const it = S.sc.side.flatMap(g => g.items).find(i => i.id === v);
     h.innerHTML = `<span class="title">${esc(it.title || it.name)}</span><div class="tabs"><span class="sel">${it.channel ? 'Posts' : 'Chat'}</span><span>Files</span></div><div class="vault"><button class="hoodbtn ${S.hood ? 'on' : ''}" id="hoodBtn">Under the hood</button></div>`;
   }
-  $('#hoodBtn').onclick = toggleHood;
+  $('#cptop').innerHTML = `<span class="model">Auto <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m3 4.5 3 3 3-3"/></svg></span><div class="r">${connBadge()}<button class="hoodbtn ${S.hood ? 'on' : ''}" id="hoodBtn2">Under the hood</button></div>`;
+  $('#hoodBtn').onclick = toggleHood; $('#hoodBtn2').onclick = toggleHood;
 }
+/* Surface: the same agent chat in Teams or in the Microsoft 365 Copilot app.
+   Side views (people chats, channels) always open in Teams. */
+let surface = 'teams';
+const CP_NAV = [['New chat', '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'], ['Search', '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>'], ['Library', '<path d="M4 4v16M9 4v16M14 5l5 15"/>'], ['Agents', '<circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/>'], ['Notebooks', '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18"/>']];
+const CP_HISTORY = ['Summarize my unread email', 'Draft a status update', 'Prep notes for 1:1', 'Where can I find external sharing settings?'];
+function renderCp(){
+  const sc = S.sc; if (!sc || !S.user) return;
+  const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  $('#cpnav').innerHTML = CP_NAV.map(([n, d], i) => `<div class="ni ${i === 0 && !S.titled ? 'sel' : ''}">${svg(d)}${n}</div>`).join('');
+  $('#cpchats').innerHTML = (S.titled ? `<div class="ci sel">${esc(sc.cpTitle || sc.agentName)}</div>` : '') + CP_HISTORY.map(t => `<div class="ci">${esc(t)}</div>`).join('');
+  $('#cpChip').innerHTML = `<i>${BOT_SVG}</i>${esc(sc.agentName)} <span style="color:#9a9a9a">×</span>`;
+  $('#cpAv').textContent = S.user.initials; $('#cpAv').style.background = S.user.color; $('#cpName').textContent = S.user.name.split(' ')[0];
+}
+function applySurface(){
+  const flow = S.sc && S.sc.mode === 'flow';
+  document.body.classList.toggle('copilot', surface === 'copilot' && !flow && S.view === 'agent');
+  const b = $('#surfBtn');
+  b.textContent = 'Surface: ' + (surface === 'copilot' ? 'Copilot Chat' : 'Teams');
+  b.classList.toggle('on', surface === 'copilot');
+  b.disabled = !!flow;
+  b.title = flow ? 'The workflow scenario has no chat surface' : 'Show the same chat in Teams or in the Microsoft 365 Copilot app (Copilot Chat). Chats and channels it posts to still open in Teams.';
+  const ta = $('#ta'); if (ta.classList.contains('ph')) ta.textContent = phText();
+  renderCp();
+}
+function setSurface(v){ surface = v; showView('agent'); }
+
 function showView(id){
+  if (surface === 'copilot' && id !== 'agent' && S.view === 'agent' && S.sc && S.sc.mode !== 'flow') toast('Opens in Teams');
   S.view = id; S.unread[id] = false;
   const T = $('#thread'); T.innerHTML = '';
   $('#compose').style.display = id === 'agent' ? '' : 'none';
@@ -611,7 +823,7 @@ function showView(id){
     if (!posts.length) T.innerHTML = `<div class="empty">Not part of the prototype flow.</div>`;
     else posts.forEach(p => T.insertAdjacentHTML('beforeend', p));
   }
-  renderSide(); renderHead(); scrollDown();
+  renderSide(); renderHead(); applySurface(); scrollDown();
 }
 function toggleHood(){ S.hood = !S.hood; $('#hood').classList.toggle('open', S.hood); renderHead(); }
 function postTo(id, html, unread=true){ (S.other[id] = S.other[id] || []).push(html); if (unread && S.view !== id) S.unread[id] = true; renderSide(); }
@@ -666,6 +878,7 @@ const QUERY_VQL = "SELECT id, name__v, title__v, state__v, department__v, owner_
 
 const SC_QUALITY = {
   id: 'quality',
+  cpTitle: 'Aging major deviations at Boston',
   agentName: 'Vault Quality',
   vaultName: 'Quality Vault', vaultHost: 'qms-demo.veevavault.com',
   idp: 'Okta', idpHost: 'verteva.okta.com',
@@ -764,6 +977,7 @@ const SOP_CHANGES = [
 
 const SC_SOP = {
   id: 'sop',
+  cpTitle: 'What changed in SOP-0042',
   agentName: 'Vault Quality',
   vaultName: 'Quality Vault', vaultHost: 'qms-demo.veevavault.com',
   idp: 'Okta', idpHost: 'verteva.okta.com',
@@ -850,6 +1064,7 @@ const rimPill = s => `<span class="pill ${({ 'Not Ready': 'inv', 'At Risk': 'cap
 
 const SC_RIM = {
   id: 'rim',
+  cpTitle: 'Content plans with readiness issues',
   agentName: 'Vault RIM',
   vaultName: 'Regulatory Vault', vaultHost: 'rim-demo.veevavault.com',
   idp: 'Microsoft Entra ID', idpHost: 'login.microsoftonline.com',
@@ -939,6 +1154,7 @@ const cite = n => `<sup class="cite">${n}</sup>`;
 
 const SC_HELP = {
   id: 'help',
+  cpTitle: 'Cold storage alarm procedure',
   agentName: 'Vault Quality',
   vaultName: 'Quality Vault', vaultHost: 'qms-demo.veevavault.com',
   idp: 'Okta', idpHost: 'verteva.okta.com',
@@ -1025,33 +1241,29 @@ const SC_HELP = {
 /* ============================================================
    Scenario 5 · Monday MLR prep (PromoMats)
    ============================================================ */
-// [doc number, name, material type, reviewer, reviewer role, author, rounds, verdict comment, open question, disagreement summary]
+// [doc number, name, material type, reviewer, reviewer role, author, rounds, verdict comment, open question]
 const MLR = [
   ['BDX-US-0398', 'Brandex Patient Starter Brochure', 'Patient brochure', 'Mark Ruiz', 'Legal', 'Jason Pike', 5,
     '“Free first fill” needs the savings card eligibility terms next to it, not on the back panel.',
-    'Can the eligibility terms sit next to the offer without breaking the layout?',
-    'Legal wants the savings card terms beside the “free first fill” offer; the author says the back panel meets the template.'],
+    'Can the eligibility terms sit next to the offer without breaking the layout?'],
   ['BDX-US-0377', 'Brandex Q1 Banner Ad', 'Banner ad', 'Sam Patel', 'Regulatory', 'Jason Pike', 4,
     'ISI is not visible without scrolling at mobile sizes. Fair balance issue.',
-    'Does a scrolling ISI frame meet fair balance at mobile sizes, or does the ad need a larger format?',
-    'Regulatory says the ISI isn’t visible enough on mobile; the author says the scrolling ISI frame is the agency standard.'],
+    'Does a scrolling ISI frame meet fair balance at mobile sizes, or does the ad need a larger format?'],
   ['BDX-US-0412', 'Brandex HCP Detail Aid', 'HCP detail aid', 'Dr. Helen Chen', 'Medical', 'Anna Kowal', 3,
     'The “52% fewer flares” claim on p.2 doesn’t match the primary endpoint in the cited study.',
-    'Restate the claim against the primary endpoint, or cite the secondary endpoint it actually comes from?',
-    'Medical says the efficacy number on page 2 comes from a secondary endpoint; the author cited the primary study.'],
+    'Restate the claim against the primary endpoint, or cite the secondary endpoint it actually comes from?'],
   ['BDX-US-0421', 'Brandex HCP Email: Dosing Made Simple', 'HCP email', 'Dr. Helen Chen', 'Medical', 'Anna Kowal', 3,
     '“Once daily for every patient” overstates the label. The renal dosing adjustment is missing.',
-    'Add the renal dosing exception to the headline, or drop “every patient”?',
-    'Medical says “every patient” overstates the label because of the renal dosing exception; the author wants to keep the headline short.'],
+    'Add the renal dosing exception to the headline, or drop “every patient”?'],
   ['BDX-US-0433', 'Brandex Sales Training: Competitive Landscape', 'Sales training', 'Dr. Omar Haddad', 'Medical', 'Lucy Tran', 2,
     'The comparison chart uses cross-trial data without a disclaimer.',
-    'Add a cross-trial disclaimer, or remove the comparison chart?',
-    'Medical objects to comparing results across separate trials; the author says reps need the chart for competitor questions.'],
+    'Add a cross-trial disclaimer, or remove the comparison chart?'],
 ];
 const mlrLink = (d) => lnk(d[0], `toast('Opens ${d[0]} in Vault')`);
 
 const SC_MLR = {
   id: 'mlr',
+  cpTitle: 'Brandex Needs Meeting verdicts',
   agentName: 'Vault PromoMats',
   vaultName: 'PromoMats Vault', vaultHost: 'promo-demo.veevavault.com',
   idp: 'Microsoft Entra ID', idpHost: 'login.microsoftonline.com',
@@ -1074,7 +1286,7 @@ const SC_MLR = {
   beats: [
     { t: 'Connect (OAuth)', note: 'Setup line: <b>Priya is a brand coordinator. Every week she runs an MLR meeting for documents that are stuck going back and forth between the author and reviewers. Today she builds that agenda by hand from Vault, and it takes an hour.</b> Her first question hits the 401 challenge and she signs in with Entra ID SSO.' },
     { t: 'Find', note: '<b>Query Agent</b> returns the documents, plus the reviewer, author and verdict comments for each. Say: “That used to mean clicking through every review workflow. Now it’s one question.”' },
-    { t: 'Disagreements', note: 'Copilot summarizes the verdict comments it already has (no new Vault call). Then <b>Base Document Chat</b>, Ask a Question, shows the document side of the hardest one. Say: “She walks in knowing what each argument is about before anyone opens a PDF.”' },
+    { t: 'Claims check', note: 'Priya goes straight to the hardest one. <b>Base Document Chat</b>, Ask a Question, reads the detail aid and shows which claims back the efficacy statement. Say: “She walks in knowing what the argument is about before anyone opens a PDF.”' },
     { t: 'Agenda', note: 'Copilot drafts the agenda from what it already knows: one item per document, 10 minutes each, the most contested first (most review rounds).' },
     { t: 'Invite', note: 'Copilot updates the recurring invite, adds the missing attendees and checks everyone’s calendar. Say: “Two of the medical reviewers weren’t on the invite. Copilot added them, and Dr. Chen has a conflict.”' },
     { t: 'Follow-up', note: 'Copilot sends the Teams message to Dr. Chen. Say: “Agenda, attendees and follow-up, done without leaving Teams.”' },
@@ -1093,15 +1305,10 @@ const SC_MLR = {
       ${listApp({ title: 'Needs Meeting verdicts', sub: 'Brandex · review tasks completed this week', cols: ['Document', 'Name', 'Reviewer', 'Author', 'Verdict comment'],
         rows: MLR.map(d => [`<span class="rid">${d[0]}</span>`, esc(d[1]), `${esc(d[3])}<div class="small">${d[4]}</div>`, esc(d[5]), esc(d[7])]),
         footer: `5 documents · Query Agent · results as of ${now()}`,
-        fallback: `<ul>${MLR.map(d => `<li><b>${d[0]}</b> ${esc(d[1])}. ${esc(d[3])} (${d[4]}): “${esc(d[7])}” Author: ${esc(d[5])}</li>`).join('')}</ul><i>MCP App off: the client shows the tool's text content.</i>` })}`);
+        fallback: `<ul>${MLR.map(d => `<li><b>${d[0]}</b> ${esc(d[1])}. ${esc(d[3])} (${d[4]}): “${esc(d[7])}” Author: ${esc(d[5])}</li>`).join('')}</ul><i>MCP App off: the client shows the tool's text content.</i>` })}
+      <p>The detail aid (BDX-US-0412) is on its third round, and its comment questions the evidence rather than the wording.</p>`);
 
     beat(3);
-    await ask('For each one, what’s the disagreement about?');
-    w = startWork();
-    await sleep(900);
-    w.finish(`<p>From the verdict comments:</p>
-      <ul>${MLR.map(d => `<li><b>${d[0]}</b> ${esc(d[1])}: ${esc(d[9])}</li>`).join('')}</ul>
-      <p>The detail aid (BDX-US-0412) is the hardest one. It's on its third round, and the comment is about the evidence rather than the wording.</p>`);
     await ask('On BDX-US-0412, which claims on page 2 support the efficacy statement?');
     w = startWork();
     await tool(w, { label: 'Base Document Chat · Ask a question on BDX-US-0412', call: 'tools/call base_document_chat_agent__sys-ask_questions_on_document__sys', ms: 2400, real: 8000,
@@ -1144,7 +1351,196 @@ const SC_MLR = {
   }
 };
 
-const SCENARIOS = { quality: SC_QUALITY, sop: SC_SOP, rim: SC_RIM, help: SC_HELP, mlr: SC_MLR };
+/* ============================================================
+   Scenario 6 · Scheduled workflow (workflow builder)
+   ============================================================ */
+const FL_ICON = {
+  rec: '<svg viewBox="0 0 24 24" width="22" height="22" fill="#5aa7ff"><path d="M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm.9 8.2-3.4 2-.9-1.5 2.6-1.5V8.5h1.7Z"/><path d="M4.2 3.3 7 5.7 5.7 7.2 2.9 4.8zM19.8 3.3 17 5.7l1.3 1.5 2.8-2.4z"/></svg>',
+  agent: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M9.5 3 4 21h3.6L13 3z" fill="#7aa2ff"/><path d="M16.5 3 11 21h3.6L20 3z" fill="#c3d2ff"/></svg>',
+  check: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.2"/><path d="m5.3 8.2 1.8 1.8 3.6-3.7"/></svg>',
+};
+const FL_NODES = [['rec', 'Recurrence'], ['agent', 'Agent'], ['agent2', 'Agent 2']];
+const FL_LABELS = { agent: 'Open the Agent step', agent2: 'Open the Agent 2 step', run: 'Run on schedule (9:00 AM)', agentRun: 'Open the Agent run details', agent2Run: 'Open the Agent 2 run details', teams: 'Open the message in Teams' };
+const FL_PAST = [['2m 5s', '11/30 • 9:00 AM'], ['3m 7s', '11/29 • 9:00 AM'], ['2m 50s', '11/28 • 9:00 AM']];
+const FL_MSG1 = 'Check if any feature overview documents that I own have been approved in the past week. These documents should be in an approved status and updated in the past 7 days.';
+const FL_MSG2 = 'Send a Teams message to Jordan Lee explaining each newly approved feature overview';
+const FL_OUT1 = `<p>Yes. One Feature Overview document you own was approved in the past 7 days (since 2026-11-24 14:00 UTC):</p>
+  <table><thead><tr><th>Document</th><th>Number</th><th>Status</th><th>Last modified</th><th>Last modified by</th></tr></thead>
+  <tbody><tr><td><b>FO: Bulk Glossary Import</b> (ID 61204, v1.0)</td><td>VV-31187</td><td>Approved</td><td>2026-12-01 13:42:10 UTC</td><td>System</td></tr></tbody></table>
+  <p>My first search found nothing because it looked for the standard Owner role. In this Vault, ownership is recorded under a custom Owner role instead. When I searched on that role, it showed you own 42 Feature Overview documents. All of them are either Approved or Draft.</p>
+  <p>None of your other documents count:</p>
+  <ul><li><b>Approved, but updated more than 7 days ago:</b> the next most recent is <i>FO: Translation Memory Export</i> (VV-30877), updated 2026-11-17.</li>
+  <li><b>Updated in the past week, but still in Draft:</b> you edited 5 Draft documents on 2026-11-26, including <i>FO: Glossary Term Approvals</i> (VV-31042) and <i>FO: Language Pack Sync</i> (VV-31105).</li></ul>`;
+const FL_OUT2 = `<p>I sent Jordan Lee a Teams message about the one newly approved feature overview, <b>FO: Bulk Glossary Import (VV-31187)</b>. It went to your existing one-on-one chat with Jordan on Dec 1, 2026 at 14:02 UTC. <a href="#" onclick="FL.toTeams();return false">Open the message in Teams</a></p>
+  <p>The message says it was approved on 2026-12-01 for proposed release 27R1, and explains that it lets admins load a whole glossary from one file instead of term by term[1]. It covers:</p>
+  <ul><li><b>File format:</b> a CSV or XLSX with one row per term and one column per language.</li>
+  <li><b>Validation:</b> Vault checks every row before importing and lists the rows it rejected, so one bad row doesn't stop the import.</li>
+  <li><b>Duplicates:</b> a term that already exists is updated, not added twice.</li>
+  <li><b>Permissions:</b> admins need the new Import Glossary permission.</li>
+  <li><b>Vault Help:</b> updates to two sections.</li></ul>`;
+const FL_TEAMS = `Hi Jordan, a heads-up: <b>FO: Bulk Glossary Import (VV-31187)</b> was approved today for proposed release 27R1. It lets admins load a whole glossary from one CSV or XLSX file instead of entering terms one by one.<ul style="margin:6px 0 4px;padding-left:20px;line-height:1.5"><li>Every row is validated first, and rejected rows are listed, so one bad row doesn't stop the import.</li><li>Existing terms are updated, not duplicated.</li><li>Admins need the new Import Glossary permission.</li><li>Two Vault Help sections are updated.</li></ul>The FO is in Vault if you want the details.`;
+
+const FL = {
+  st: null,
+  reset(){ this.st = { tab: 'build', sel: 'rec', ptab: 'configure', run: null, runs: [], hlRun: false }; },
+  click(what){
+    const key = { agent: 'agent', agent2: 'agent2' }[what];
+    const st = this.st;
+    if (pending){
+      if ((what === 'agent' && pending.label === FL_LABELS.agent) || (what === 'agent2' && pending.label === FL_LABELS.agent2) || (what === 'run' && pending.label === FL_LABELS.run)
+        || (what === 'agent' && pending.label === FL_LABELS.agentRun) || (what === 'agent2' && pending.label === FL_LABELS.agent2Run)) return pending.fire();
+    }
+    if (what === 'run') return toast('Not scripted here. Use Next.');
+    if (['rec', 'agent', 'agent2'].includes(what)){ st.sel = what; st.ptab = st.tab === 'activity' && st.run ? 'run' : 'configure'; }
+    if (what === 'close') st.sel = null;
+    if (what === 'build' || what === 'activity'){ st.tab = what; }
+    if (what === 'configure' || what === 'run-details') st.ptab = what === 'configure' ? 'configure' : 'run';
+    this.render();
+  },
+  toTeams(){ if (pending && pending.label === FL_LABELS.teams) pending.fire(); },
+  badge(id){
+    const st = this.st;
+    if (st.tab !== 'activity' || !st.run) return '';
+    const s = st.run.steps[id];
+    if (!s) return '';
+    if (s === 'running') return `<span class="fl-badge run"><span class="fl-spin"></span>Running</span>`;
+    return `<span class="fl-badge">${FL_ICON.check}${s}</span>`;
+  },
+  panel(){
+    const st = this.st, id = st.sel;
+    if (!id) return '';
+    const name = FL_NODES.find(n => n[0] === id)[1];
+    const head = `<div class="ph">${id === 'rec' ? FL_ICON.rec : FL_ICON.agent}${name}<span class="x" onclick="FL.click('close')">✕</span></div>
+      <div class="fl-ptabs"><span class="${st.ptab === 'configure' ? 'on' : ''}" onclick="FL.click('configure')">Configure</span><span class="${st.ptab === 'run' ? 'on' : ''}" onclick="FL.click('run-details')">Run details</span></div>`;
+    if (st.ptab === 'run'){
+      if (!st.run) return head + `<div class="help">Run details appear here after the workflow runs. Open the Activity tab to pick a run.</div>`;
+      if (id === 'rec') return head + `<label>Outputs</label><div class="fl-out"><div class="oh">Trigger</div>Fired on schedule at 12/1/2026, 9:00 AM Eastern Time.</div>`;
+      const done = st.run.steps[id] && st.run.steps[id] !== 'running';
+      if (!done) return head + `<div class="help">${st.run.steps[id] ? 'This step is still running…' : 'This step hasn’t run yet.'}</div>`;
+      return head + `<label>Outputs</label><div class="fl-out"><div class="oh">Response<span>⧉ ⤢ ⌃</span></div>${id === 'agent' ? FL_OUT1 : FL_OUT2}</div>
+        <div class="fl-out"><div class="oh">Conversation ID<span>⧉</span></div>1</div>
+        <div class="fl-credits">${id === 'agent' ? '24.76' : '21.15'} credits estimated ⓘ</div>`;
+    }
+    if (id === 'rec') return head + `<label>Trigger type</label><div class="fl-in sel"><div>Recurrence<div class="help" style="margin:2px 0 0">Run on a schedule</div></div></div>
+      <div class="fl-row"><div><label>Frequency <i>*</i></label><div class="fl-in sel">Day</div></div><div style="flex:.6"><label>Interval <i>*</i></label><div class="fl-in">1</div></div></div>
+      <div class="fl-info">Runs once every 1 day at 9:00 AM.</div>
+      <label>At these hours</label><div class="fl-in">9</div><div class="help">Enter hours (0-23) separated by commas (e.g., 9, 17)</div>
+      <label>At these minutes</label><div class="fl-in">0</div><div class="help">Enter minutes (0-59) separated by commas (e.g., 0, 30)</div>
+      <div class="fl-div">Advanced</div>
+      <label>Start time</label><div class="fl-in">12/01/2026, 09:00 AM</div><div class="help">When to start the schedule (ISO 8601 format)</div>
+      <label>Time zone</label><div class="fl-in sel">(UTC-05:00) Eastern Time (US &amp; Canada)</div>
+      <button class="fl-edit">✎ Edit</button>`;
+    return head + `<label>Connection <i>*</i></label><div class="fl-conn">⚲ alex.morgan@verteva.com <span class="dot"></span></div>
+      <label>Agent</label><div class="fl-in sel"><span style="display:flex;align-items:center"><span class="fl-chip">${FL_ICON.agent.replace(/22/g, '14')}</span>Vault MCP</span></div>
+      <label>Message <i>*</i></label><div class="fl-in area">${esc(id === 'agent' ? FL_MSG1 : FL_MSG2)}</div>
+      <div class="fl-row" style="align-items:center;margin-top:14px"><b>Output</b><div class="fl-in sel" style="flex:none;width:190px;margin-left:auto">Text response</div></div>
+      <label style="margin-top:22px">Advanced parameters</label><div class="fl-btns"><div class="fl-in sel">Showing 1 of 1</div><button>Show all</button><button>Clear all</button></div>
+      <label>Conversation ID</label><div class="fl-in">1</div><div class="help">Continue a conversation by using the conversation ID returned by an earlier agent action.</div>
+      <button class="fl-edit">✎ Edit</button>`;
+  },
+  render(){
+    const st = this.st, root = $('#flow');
+    if (!st) return;
+    const runRows = st.runs.map((r, i) => `<div class="fl-run ${i === 0 ? 'sel' : ''}"><span class="fl-cb"></span>${r.dur ? `<span class="fl-badge" style="margin:0">${FL_ICON.check}${r.dur}</span>` : `<span class="fl-badge run" style="margin:0"><span class="fl-spin"></span>Running</span>`}<span>${r.when}</span></div>`).join('');
+    root.innerHTML = `<nav class="fl-rail"><div class="fl-logo"></div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="m10 7-3 10M15 7l-3 10"/></svg>
+        <span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8c3-3 6 3 9 0s5-3 7-1M4 13c3-3 6 3 9 0s5-3 7-1M4 18c3-3 6 3 9 0s5-3 7-1"/></svg></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="6"/><circle cx="14" cy="14" r="6"/></svg>
+        <span class="sp"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/></svg>
+        <span class="av">${esc(S.user.initials)}</span><span style="color:#cfcfcf">···</span></nav>
+      <div class="fl-main">
+        <div class="fl-top"><span class="fl-title">Feature Overview Teams summary</span><span class="fl-pub">✓ Published</span>
+          <div class="fl-tabs"><span class="${st.tab === 'build' ? 'on' : ''}" onclick="FL.click('build')">Build</span><span class="${st.tab === 'activity' ? 'on' : ''}" onclick="FL.click('activity')">Activity</span><span>Monitor</span></div>
+          <div class="fl-tr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="16" r="3"/><path d="M10 10l4 4"/></svg>
+            <span class="runbtn ${st.hlRun ? 'hl' : ''}" title="Run now" onclick="FL.click('run')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 4v16l13-8z"/></svg></span>
+            <span>···</span><button class="pubbtn">Publish</button></div></div>
+        <div class="fl-canvas">
+          <div class="fl-act ${st.tab === 'activity' ? 'show' : ''}"><h3>Activity<span>✕</span></h3>
+            <div class="tools"><div class="fl-sel">All</div><span style="color:#cfcfcf">⟳</span></div>
+            <div class="selrow"><span class="fl-cb"></span><span>Select runs</span><span>↻ Resubmit</span></div>${runRows}</div>
+          <div class="fl-nodes">${FL_NODES.map((n, i) => `${i ? '<div class="fl-link"></div>' : ''}<div class="fl-node ${i === 0 ? 'first' : ''} ${st.sel === n[0] ? 'sel' : ''}" onclick="FL.click('${n[0]}')"><span class="ic">${n[0] === 'rec' ? FL_ICON.rec : FL_ICON.agent}</span><div><b>${n[1]}</b>${this.badge(n[0])}</div></div>`).join('')}</div>
+          <div class="fl-panel ${st.sel ? 'show' : ''}">${this.panel()}</div>
+          <div class="fl-zoom"><span>⊖</span><span>100%</span><span>⊕</span><span>⊞</span></div>
+          <div class="fl-tour ${st.sel ? '' : 'wide'}">Take a tour</div>
+        </div>
+      </div>`;
+  }
+};
+
+const SC_FLOW = {
+  id: 'flow', mode: 'flow',
+  agentName: 'Vault MCP',
+  vaultName: 'Product Vault', vaultHost: 'product-demo.veevavault.com',
+  idp: 'Microsoft Entra ID', idpHost: 'login.microsoftonline.com',
+  firstTool: 'query_agent__sys-query_vault__sys',
+  clock0: 9*60,
+  agentDesc: 'Vault MCP agent used by scheduled workflows.',
+  starters: [['Workflow', 'Feature Overview Teams summary']],
+  users: { alex: { name: 'Alex Morgan', initials: 'AM', color: '#4f52b2', vaultUser: 'alex.morgan@verteva.com' } },
+  side: [
+    { group: 'Chats', items: [
+      { id: 'jordan', name: 'Jordan Lee', icon: 'JL', color: '#0f6cbd', round: true, title: 'Jordan Lee' },
+      { id: 'agent', name: 'Vault MCP', icon: 'V', color: '#5b5fc7' },
+    ]},
+    { group: 'Teams and channels', items: [
+      { id: 'prod', name: 'Product Management', icon: 'PM', color: '#c19c00' },
+      { id: 'gen', name: 'General', sub: true, channel: true },
+    ]},
+  ],
+  beats: [
+    { t: 'Schedule', note: 'Not every question needs someone to ask it. Alex, a product manager, built a <b>workflow</b> that runs every morning at 9:00. Step one is a <b>Recurrence</b> trigger: once a day, Eastern Time.' },
+    { t: 'Vault step', note: 'The <b>Agent</b> step calls the <b>Vault MCP</b> with a plain-language instruction. The connection is Alex’s delegated OAuth sign-in, saved once: scheduled runs reuse it, so Vault sees Alex, with Alex’s permissions, even when Alex is offline. (Confirm token lifetime for unattended runs.)' },
+    { t: 'Notify step', note: '<b>Agent 2</b> continues the same conversation (Conversation ID 1), so it already knows what the first step found. It turns the result into a Teams message to Jordan.' },
+    { t: 'Run', note: 'At 9:00 the schedule fires. The Activity tab shows each run: Recurrence, then the Vault step (the slowest, about a minute, because the agent queries Vault), then the Teams step.' },
+    { t: 'Run details', note: 'Each step’s output is kept with the run. The Vault step explains how it found the document, including retrying with the Vault’s custom Owner role, and Agent 2 reports what it sent.' },
+    { t: 'In Teams', note: 'The result lands in Teams as a normal message from Alex. Nobody opened Vault or asked a question.' },
+  ],
+  async run(){
+    FL.reset(); FL.render();
+    beat(1);
+    await waitAction(FL_LABELS.agent);
+    beat(2);
+    FL.st.sel = 'agent'; FL.render();
+    await waitAction(FL_LABELS.agent2);
+    beat(3);
+    FL.st.sel = 'agent2'; FL.st.hlRun = true; FL.render();
+    await waitAction(FL_LABELS.run);
+
+    beat(4);
+    const st = FL.st;
+    st.hlRun = false; st.tab = 'activity'; st.sel = null;
+    st.run = { when: '12/1 • 9:00 AM', dur: null, steps: {} };
+    st.runs = [st.run, ...FL_PAST.map(p => ({ dur: p[0], when: p[1] }))];
+    st.run.steps.rec = 'running'; FL.render();
+    await sleep(500);
+    st.run.steps.rec = '0.01s'; st.run.steps.agent = 'running'; FL.render();
+    log('vault', '→', 'POST /mcp  tools/call query_agent__sys-query_vault__sys', { arguments: { prompt: FL_MSG1 } }, 'Scheduled run: the workflow reuses Alex’s stored delegated OAuth connection (refresh token), so the call runs as Alex.');
+    await sleep(2600);
+    log('vault', '←', 'result · 1 document', { rows: [{ document: 'VV-31187', status: 'Approved', modified: '2026-12-01T13:42:10Z' }] }, null, '78.0 s');
+    st.run.steps.agent = '1m 18s'; st.run.steps.agent2 = 'running'; FL.render();
+    await sleep(2000);
+    log('m365', '→', 'Graph POST /chats/{id}/messages', null, 'Agent 2 sends the Teams message as Alex.');
+    st.run.steps.agent2 = '47.01s'; st.run.dur = '2m 5s'; FL.render();
+    postTo('jordan', `<div class="chan-post"><div class="meta"><b>Alex Morgan</b> · 9:02 AM <span class="aitag">via Workflows</span></div>${FL_TEAMS}</div>`, false);
+    await waitAction(FL_LABELS.agentRun);
+
+    beat(5);
+    st.sel = 'agent'; st.ptab = 'run'; FL.render();
+    await waitAction(FL_LABELS.agent2Run);
+    st.sel = 'agent2'; st.ptab = 'run'; FL.render();
+    await waitAction(FL_LABELS.teams);
+
+    beat(6);
+    document.body.classList.remove('flowmode');
+    applySurface();
+    S.clock = 9*60 + 2;
+    showView('jordan');
+  }
+};
+
+const SCENARIOS = { quality: SC_QUALITY, sop: SC_SOP, rim: SC_RIM, help: SC_HELP, mlr: SC_MLR, flow: SC_FLOW };
 
 /* ============================================================
    Boot / restart / jump
@@ -1153,10 +1549,11 @@ function start(id, ffTo){
   RUN++; pending = null; FF = ffTo || 0;
   const sc = SCENARIOS[id];
   Object.keys(S).forEach(k => delete S[k]);
-  Object.assign(S, { sc, run: RUN, beat: 0, view: 'agent', nodes: [], agentHTML: [], logHTML: [], other: {}, unread: {}, authed: false, mcpApp: $('#appBtn').classList.contains('on'), hood: $('#hood').classList.contains('open'), clock: sc.clock0, finished: false });
+  Object.assign(S, { sc, run: RUN, beat: 0, view: 'agent', nodes: [], agentHTML: [], logHTML: [], other: {}, unread: {}, authed: false, titled: false, mcpApp: $('#appBtn').classList.contains('on'), hood: $('#hood').classList.contains('open'), clock: sc.clock0, finished: false });
   S.user = Object.values(sc.users)[0];
   $('#meAv').textContent = S.user.initials; $('#meAv').style.background = S.user.color;
   $('#hoodList').innerHTML = ''; $('#ov').classList.remove('show'); clearCompose();
+  document.body.classList.toggle('flowmode', sc.mode === 'flow');
   S.welcome = welcome();
   showView('agent');
   renderBar();
@@ -1168,7 +1565,8 @@ function jumpTo(n){ start(S.sc.id, n); }
 $('#scenarioSel').onchange = e => start(e.target.value);
 $('#resetBtn').onclick = () => start(S.sc.id);
 $('#nextBtn').onclick = () => pending && pending.fire();
-$('#sendBtn').onclick = () => pending && pending.fire();
+$('#sendBtn').onclick = $('#cpSend').onclick = () => pending && pending.fire();
+$('#surfBtn').onclick = () => setSurface(surface === 'copilot' ? 'teams' : 'copilot');
 $('#ta').onclick = () => pending && pending.label.startsWith('Send') && pending.fire();
 $('#hoodClose').onclick = toggleHood;
 $('#timingBtn').onclick = e => { realistic = !realistic; e.target.textContent = 'Timing: ' + (realistic ? 'Realistic' : 'Demo'); e.target.classList.toggle('on', realistic); toast(realistic ? 'Tool calls use agent-card averages (Query Agent ≈ 18 s)' : 'Tool calls shortened for demos'); };
@@ -1182,6 +1580,7 @@ const params = new URLSearchParams(location.search);
 if (params.get('scenario') && SCENARIOS[params.get('scenario')]) $('#scenarioSel').value = params.get('scenario');
 if (params.get('hood') === '1') { $('#hood').classList.add('open'); }
 if (params.get('chrome') === '0') document.body.classList.add('noproto');
+if (params.get('surface') === 'copilot') surface = 'copilot';
 /* Capture hook for uiflow/capture.mjs: read and fire the pending action, open views. */
 window.__proto = {
   get pending(){ return pending ? pending.label : null; },
@@ -1189,7 +1588,8 @@ window.__proto = {
   get beat(){ return S.beat; },
   get finished(){ return !!S.finished; },
   fire(){ if (pending) pending.fire(); },
-  showView, toggleHood,
+  showView, toggleHood, clearCompose, setSurface,
+  get surface(){ return surface; },
   get hood(){ return !!S.hood; }
 };
 start($('#scenarioSel').value);
